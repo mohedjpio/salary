@@ -272,6 +272,11 @@ input[type="number"]:focus,select:focus{outline:none;border-color:var(--ink)}
 #gate button:disabled{opacity:.6}
 #gate .g-err{color:#FF9A33;font-size:12.5px;margin-top:10px;min-height:16px;line-height:1.5}
 #gate .g-note{margin-top:14px;font-size:11px;color:#6E7673;line-height:1.6;border-top:1px solid #232827;padding-top:12px}
+/* read-only employee view */
+#btnSettings,#btnImport,#importLine,.import-btn{display:none!important}
+.days .day{cursor:default}
+.hint.ro{color:var(--muted)}
+.ro-tag{display:inline-flex;align-items:center;gap:6px;background:var(--g1);border:1px solid var(--g2);border-radius:99px;padding:6px 11px;font-size:11.5px;font-weight:800;color:var(--dark)}
 </style>
 </head>
 <body>
@@ -374,7 +379,7 @@ input[type="number"]:focus,select:focus{outline:none;border-color:var(--ink)}
       <section class="hero" aria-label="ملخص الشهر">
         <div class="hero-row">
           <span class="hero-label">المستحق الشهر ده</span>
-          <button class="chip-btn" id="btnEditSalary">تعديل المرتب</button>
+          <span class="ro-tag" id="btnEditSalary">للعرض فقط</span>
         </div>
         <div class="amount"><b id="total">0.00</b><span>ج.م</span></div>
         <div class="hero-split">
@@ -416,7 +421,7 @@ input[type="number"]:focus,select:focus{outline:none;border-color:var(--ink)}
         <span><i class="sw off"></i>إجازة</span>
         <span><i class="sw cal"></i>من الكالندر</span>
       </div>
-      <p class="hint">اضغط أي يوم تحدده: إجازة، شغل، شغل بساعات زيادة، أو تطبيقة (يومين شغل في يوم). أي تعديل بإيدك بيغلب الكالندر.</p>
+      <p class="hint ro">دي نسخة للعرض بس: الأرقام والأيام جاية من المدير، ومفيش تعديل من هنا.</p>
     </section>
 
     <section class="card" aria-label="التحليلات">
@@ -548,6 +553,7 @@ var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يو
 var WEEK_FULL=['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];
 var WEEK_SHORT=['س','ح','ن','ث','ر','خ','ج'];
 var DEF={salary:6500,divisor:30,hoursPerDay:8,mult:1.5};
+var RO=true; /* نسخة الموظف للعرض فقط — مفيش أي تعديل أو حفظ */
 
 var S={settings:{salary:DEF.salary,divisor:DEF.divisor,hoursPerDay:DEF.hoursPerDay,mult:DEF.mult},entries:{},deductions:{},view:null,lastImport:null};
 
@@ -564,6 +570,7 @@ function todayKey(){var t=new Date();return dkey(t.getFullYear(),t.getMonth(),t.
 function clamp(n,lo,hi){return Math.min(hi,Math.max(lo,n));}
 
 function sanitize(){
+  if(RO)return;
   S.settings.salary=Math.max(0,num(S.settings.salary));
   S.settings.divisor=clamp(num(S.settings.divisor)||DEF.divisor,1,31);
   S.settings.hoursPerDay=clamp(num(S.settings.hoursPerDay)||DEF.hoursPerDay,0.5,24);
@@ -600,6 +607,7 @@ function load(){
 }
 
 function save(){
+  if(RO)return;
   try{localStorage.setItem(KEY,JSON.stringify({settings:S.settings,entries:S.entries,deductions:S.deductions,view:S.view,lastImport:S.lastImport}));}catch(e){}
 }
 
@@ -730,6 +738,7 @@ function closeSheet(){
 var curDate=null,curPick='',sheetHours=2;
 
 function openDay(k){
+  if(RO)return;
   curDate=k;
   var e=S.entries[k]||null;
   curPick=e?e.status:'';
@@ -777,6 +786,7 @@ function updateExtraPreview(){
 }
 
 function commitDay(status,hours){
+  if(RO)return;
   if(!curDate)return;
   var e={status:status,src:'manual'};
   if(status==='extra')e.hours=clamp(num(hours),0,24);
@@ -786,6 +796,7 @@ function commitDay(status,hours){
 
 /* ---------- settings ---------- */
 function openSettings(){
+  if(RO)return;
   var s=S.settings;
   $('inSalary').value=plain(s.salary);
   $('inDivisor').value=plain(s.divisor);
@@ -800,6 +811,7 @@ function paintSettingsPreview(){
   $('setPreview').textContent='اليوم = '+money(day)+' ج.م · الساعة = '+money(hour)+' ج.م · ساعة الزيادة = '+money(hour*mult)+' ج.م · التطبيقة = '+money(day*2)+' ج.م';
 }
 function saveSettings(){
+  if(RO)return;
   S.settings.salary=num($('inSalary').value);
   S.settings.divisor=num($('inDivisor').value)||DEF.divisor;
   S.settings.hoursPerDay=num($('inHours').value)||DEF.hoursPerDay;
@@ -904,6 +916,7 @@ function importICS(text){
   $('impStatus').textContent=msg;
 }
 function handleFile(file){
+  if(RO)return;
   if(!file)return;
   if(!/\.ics$/i.test(file.name)&&file.type.indexOf('calendar')<0&&file.type.indexOf('text')<0){
     $('impStatus').textContent='الملف ده مش .ics — صدّر من جوجل كالندر بصيغة iCalendar.';
@@ -1175,6 +1188,7 @@ function init(){
     commitDay(curPick,curPick==='extra'?num($('hoursInput').value):0);
   });
   $('clearDay').addEventListener('click',function(){
+    if(RO)return;
     if(!curDate)return;
     delete S.entries[curDate];
     save();render();closeSheet();
@@ -1187,6 +1201,7 @@ function init(){
   $('saveSettings').addEventListener('click',saveSettings);
 
   $('btnImport').addEventListener('click',function(){
+    if(RO)return;
     $('impStatus').textContent='';
     openSheet('impSheet');
   });
@@ -1223,6 +1238,7 @@ function init(){
 
   wireAnalytics();
   render();
+  if(RO){[S.settings,S.entries,S.deductions].forEach(function(o){try{Object.freeze(o);}catch(e){}});}
 }
 init();
 })();
