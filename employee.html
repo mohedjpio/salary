@@ -95,6 +95,13 @@ h1,h2,h3,.amount b,.stat b,.mini-stats b,.hv,.day .num{letter-spacing:-.02em}
 .bar i.base{background:var(--teal);border-radius:99px 0 0 99px}
 .bar i.ot{background:var(--orange)}
 .bar-cap{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted);margin-top:7px;font-weight:600}
+.hero-split .k.red{background:#D1495B}
+.ded-block{margin-top:12px;border-top:1px solid rgba(255,255,255,.08);padding-top:10px}
+.ded-head{font-size:11px;font-weight:800;color:#E88A9A;letter-spacing:.02em;margin-bottom:6px}
+.ded-rows{display:flex;flex-direction:column;gap:5px}
+.ded-row{display:flex;justify-content:space-between;gap:10px;font-size:12px;font-weight:700;color:var(--dark)}
+.ded-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ded-row b{color:#D1495B;font-variant-numeric:tabular-nums;white-space:nowrap}
 /* stat cards */
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 11px 11px;box-shadow:var(--shadow)}
@@ -324,7 +331,7 @@ input[type="number"]:focus,select:focus{outline:none;border-color:var(--ink)}
         var data=JSON.parse(new TextDecoder().decode(plain));
         if(norm(data.name)!==norm(nm)){fail('الاسم مش مطابق للباسورد. اتأكد من الاسم زي ما المدير كتبه.');return;}
         var st=data.settings||(data.salary!==undefined?{salary:data.salary,divisor:data.divisor,hoursPerDay:data.hoursPerDay,mult:data.mult}:{});
-        localStorage.setItem('my-salary-v1',JSON.stringify({settings:st,entries:data.entries||{},view:data.view||null}));
+        localStorage.setItem('my-salary-v1',JSON.stringify({settings:st,entries:data.entries||{},deductions:data.deductions||{},view:data.view||null}));
         try{localStorage.setItem('yawmiyat-emp-name',String(data.name||''));}catch(e){}
         history.replaceState(null,'',location.pathname);
         location.reload();
@@ -374,9 +381,15 @@ input[type="number"]:focus,select:focus{outline:none;border-color:var(--ink)}
           <span><i class="k teal"></i>أساسي <b id="base">0.00</b></span>
           <span class="sep"></span>
           <span><i class="k orange"></i>إضافي <b id="ot">0.00</b></span>
+          <span class="sep" id="dedsSep" hidden></span>
+          <span id="dedsChip" hidden><i class="k red"></i>خصومات <b id="dedsAmt">0.00</b></span>
         </div>
         <div class="bar"><i class="base" id="barBase"></i><i class="ot" id="barOt"></i></div>
         <div class="bar-cap"><span id="barPct">0% من المرتب</span><span id="barDays">0 يوم شغل</span></div>
+        <div class="ded-block" id="dedBlock" hidden>
+          <div class="ded-head">الخصومات</div>
+          <div class="ded-rows" id="dedRows"></div>
+        </div>
       </section>
 
       <div class="stats">
@@ -536,13 +549,14 @@ var WEEK_FULL=['السبت','الأحد','الاثنين','الثلاثاء','ا
 var WEEK_SHORT=['س','ح','ن','ث','ر','خ','ج'];
 var DEF={salary:6500,divisor:30,hoursPerDay:8,mult:1.5};
 
-var S={settings:{salary:DEF.salary,divisor:DEF.divisor,hoursPerDay:DEF.hoursPerDay,mult:DEF.mult},entries:{},view:null,lastImport:null};
+var S={settings:{salary:DEF.salary,divisor:DEF.divisor,hoursPerDay:DEF.hoursPerDay,mult:DEF.mult},entries:{},deductions:{},view:null,lastImport:null};
 
 function $(id){return document.getElementById(id);}
 function pad2(n){return (n<10?'0':'')+n;}
 function dkey(y,m,d){return y+'-'+pad2(m+1)+'-'+pad2(d);}
 function num(v){var n=parseFloat(v);return isFinite(n)?n:0;}
 function money(n){n=isFinite(n)?n:0;return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function escH(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function plain(n){n=Math.round(num(n)*100)/100;return String(n);}
 function hrsTxt(n){n=Math.round(num(n)*100)/100;return n.toLocaleString('en-US',{maximumFractionDigits:2});}
 function daysInMonth(y,m){return new Date(y,m+1,0).getDate();}
@@ -567,6 +581,12 @@ function load(){
         if(p.settings[k]!==undefined&&isFinite(parseFloat(p.settings[k])))S.settings[k]=parseFloat(p.settings[k]);
       });
     }
+    if(p.deductions&&typeof p.deductions==='object'&&!Array.isArray(p.deductions)){
+      Object.keys(p.deductions).forEach(function(k){
+        var a=p.deductions[k];
+        if(Array.isArray(a))S.deductions[k]=a.map(function(x){return {amt:num(x&&x.amt),note:String((x&&x.note)||'خصم')};}).filter(function(x){return x.amt>0;});
+      });
+    }
     if(p.entries&&typeof p.entries==='object'){
       Object.keys(p.entries).forEach(function(k){
         var e=p.entries[k];
@@ -580,7 +600,7 @@ function load(){
 }
 
 function save(){
-  try{localStorage.setItem(KEY,JSON.stringify({settings:S.settings,entries:S.entries,view:S.view,lastImport:S.lastImport}));}catch(e){}
+  try{localStorage.setItem(KEY,JSON.stringify({settings:S.settings,entries:S.entries,deductions:S.deductions,view:S.view,lastImport:S.lastImport}));}catch(e){}
 }
 
 function calc(){
@@ -600,8 +620,11 @@ function calc(){
   }
   var base=workDays*dayRate;
   var ot=extraHours*hourRate*mult;
+  var dk=S.view.y+'-'+pad2(S.view.m+1);
+  var dlist=Array.isArray(S.deductions[dk])?S.deductions[dk]:[];
+  var deds=0;dlist.forEach(function(x){deds+=Math.max(0,num(x.amt));});
   return {dayRate:dayRate,hourRate:hourRate,workDays:workDays,workOnly:workOnly,offDays:offDays,extraHours:extraHours,extraDays:extraDays,doubleDays:doubleDays,
-    calDays:calDays,manualDays:manualDays,emptyDays:emptyDays,base:base,ot:ot,total:base+ot,days:n};
+    calDays:calDays,manualDays:manualDays,emptyDays:emptyDays,base:base,ot:ot,deds:deds,dedList:dlist,net:base+ot-deds,total:base+ot-deds,days:n};
 }
 
 function renderHeader(){
@@ -611,9 +634,16 @@ function renderHeader(){
 
 function renderSummary(){
   var c=calc(),sal=num(S.settings.salary);
-  $('total').textContent=money(c.total);
+  $('total').textContent=money(c.net);
   $('base').textContent=money(c.base);
   $('ot').textContent=money(c.ot);
+  var hasD=c.deds>0;
+  $('dedsSep').hidden=!hasD;$('dedsChip').hidden=!hasD;
+  $('dedBlock').hidden=!hasD;
+  if(hasD){
+    $('dedsAmt').textContent=money(c.deds);
+    $('dedRows').innerHTML=c.dedList.map(function(x){return '<div class="ded-row"><span>'+escH(x.note||'خصم')+'</span><b>−'+money(x.amt)+' ج.م</b></div>';}).join('');
+  }else{$('dedRows').innerHTML='';}
   $('dayRate').innerHTML=money(c.dayRate)+'<small>ج.م</small>';
   $('hourRate').innerHTML=money(c.hourRate)+'<small>ج.م</small>';
   $('otHours').textContent=hrsTxt(c.extraHours);
