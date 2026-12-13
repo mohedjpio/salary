@@ -293,7 +293,7 @@ input[type="number"]:focus,select:focus{outline:none;border-color:var(--ink)}
       <div class="sec-head"><h2>التحليلات</h2><span class="sec-sub">آخر 6 شهور</span></div>
       <div class="chart-wrap" id="chartWrap"></div>
       <div class="mini-stats">
-        <div><span>إجمالي 6 شهور</span><b id="sum6">0</b></div>
+        <div><span>إجمالي 6 شهور (ج.م)</span><b id="sum6">0</b></div>
         <div><span>أعلى شهر</span><b id="bestMonth">—</b></div>
         <div><span>ساعات زيادة</span><b id="ot6">0</b></div>
       </div>
@@ -843,7 +843,7 @@ function renderAnalytics(){
     otH+=x.stats.extraHours;
     if(!best||x.stats.total>best.stats.total)best=x;
   });
-  $('sum6').textContent=money(sum)+' ج.م';
+  $('sum6').textContent=money(sum);
   $('ot6').textContent=hrsTxt(otH)+' ساعة';
   $('bestMonth').textContent=(best&&best.stats.total>0)?MONTHS[best.m]:'—';
   $('bestMonth').title=(best&&best.stats.total>0)?(money(best.stats.total)+' ج.م'):'';
