@@ -232,6 +232,15 @@ input[type="number"]:focus,select:focus{outline:none;border-color:var(--ink)}
 .scope{flex:1;min-height:42px;border-radius:999px;border:1.5px solid var(--g1);background:var(--g0);font-size:11.5px;font-weight:700;padding:0 10px;min-width:110px;color:var(--dark)}
 .search{flex:1.5;min-height:42px;border-radius:999px;border:1.5px solid var(--g1);background:var(--g0);font-size:11.5px;font-weight:600;padding:0 14px;min-width:130px}
 .search:focus,.scope:focus{outline:none;border-color:var(--ink);background:#fff}
+.ded-list{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.ded-list:empty{display:none}
+.drow{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:14px;background:#fff;border:1px solid var(--line);min-height:46px}
+.drow .dn{flex:1;font-size:11.5px;font-weight:700;color:var(--dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drow .da{font-size:11.5px;font-weight:800;color:#A94E00;font-variant-numeric:tabular-nums;flex:0 0 auto}
+.drow .dx{width:28px;height:28px;border-radius:999px;background:var(--g1);color:var(--g3);font-size:11px;display:grid;place-items:center;flex:0 0 auto}
+.drow .dx:active{background:var(--g2)}
+.add-ded{width:100%;min-height:46px;border-radius:14px;border:1.5px dashed var(--g2);background:var(--g0);font-weight:800;font-size:12.5px;color:var(--dark)}
+.add-ded:active{background:var(--g1)}
 .hist-list{margin-top:4px;display:flex;flex-direction:column;gap:6px}
 .hrow{display:flex;align-items:center;gap:8px;width:100%;padding:9px 11px;border-radius:14px;background:#fff;border:1px solid var(--line);text-align:start;min-height:46px}
 .hrow:active{background:var(--g0)}
@@ -303,6 +312,8 @@ input[type="number"]:focus,select:focus{outline:none;border-color:var(--ink)}
           <span><i class="k orange"></i>إضافي <b id="ot">0.00</b></span>
           <span class="sep" id="leaveSep" hidden></span>
           <span id="leaveChip" hidden><i class="k red"></i>خصم إجازة <b id="leaveDed">0.00</b></span>
+          <span class="sep" id="dedSep" hidden></span>
+          <span id="dedChip" hidden><i class="k red"></i>خصومات <b id="dedTotal">0.00</b></span>
         </div>
         <div class="bar"><i class="base" id="barBase"></i><i class="ot" id="barOt"></i></div>
         <div class="bar-cap"><span id="barPct">0% من المرتب</span><span id="barDays">0 يوم شغل</span></div>
@@ -349,6 +360,12 @@ input[type="number"]:focus,select:focus{outline:none;border-color:var(--ink)}
         <div class="bd-legend" id="bdLegend"></div>
       </div>
       <p class="cmp" id="cmpLine"></p>
+    </section>
+
+    <section class="card" aria-label="الخصومات">
+      <div class="sec-head"><h2>الخصومات</h2><span class="sec-sub" id="dedSummary">مفيش خصومات الشهر ده</span></div>
+      <div class="ded-list" id="dedList"></div>
+      <button class="add-ded" type="button" id="btnAddDed">+ إضافة خصم</button>
     </section>
 
     <section class="card" aria-label="السجل">
@@ -440,6 +457,24 @@ input[type="number"]:focus,select:focus{outline:none;border-color:var(--ink)}
   <div class="actions"><button class="btn btn-primary" id="saveSettings">حفظ</button></div>
 </div>
 
+<div class="sheet" id="dedSheet" role="dialog" aria-modal="true" aria-labelledby="dedTitle">
+  <div class="handle"></div>
+  <div class="sheet-head">
+    <div><h3 id="dedTitle">خصم جديد</h3><p class="sub">بيتخصم من مستحق الشهر</p></div>
+    <button class="x" data-close aria-label="إغلاق">✕</button>
+  </div>
+  <div class="field">
+    <label for="dedNote">السبب</label>
+    <input id="dedNote" type="text" maxlength="40" placeholder="مثال: سلفة، تأمين، غياب" autocomplete="off">
+  </div>
+  <div class="field">
+    <label for="dedAmt">المبلغ (ج.م)</label>
+    <input id="dedAmt" type="number" inputmode="decimal" min="0" step="10" placeholder="0">
+  </div>
+  <p class="note" id="dedPreview"></p>
+  <div class="actions"><button class="btn btn-primary" id="saveDed">إضافة الخصم</button></div>
+</div>
+
 <div class="sheet" id="impSheet" role="dialog" aria-modal="true" aria-labelledby="impTitle">
   <div class="handle"></div>
   <div class="sheet-head">
@@ -466,7 +501,7 @@ var WEEK_SHORT=['س','ح','ن','ث','ر','خ','ج'];
 var DEF={salary:6500,divisor:30,hoursPerDay:8,mult:1.5};
 var FREE_LEAVE=4; /* أيام إجازة مدفوعة في الشهر قبل ما يبدأ الخصم */
 
-var S={settings:{salary:DEF.salary,divisor:DEF.divisor,hoursPerDay:DEF.hoursPerDay,mult:DEF.mult},entries:{},view:null,lastImport:null};
+var S={settings:{salary:DEF.salary,divisor:DEF.divisor,hoursPerDay:DEF.hoursPerDay,mult:DEF.mult},entries:{},deductions:{},view:null,lastImport:null};
 
 function $(id){return document.getElementById(id);}
 function pad2(n){return (n<10?'0':'')+n;}
@@ -503,6 +538,14 @@ function load(){
         if(e&&(e.status==='work'||e.status==='off'||e.status==='extra'||e.status==='double'))S.entries[k]=e;
       });
     }
+    if(p.deductions&&typeof p.deductions==='object'){
+      Object.keys(p.deductions).forEach(function(mk){
+        var a=p.deductions[mk];
+        if(!Array.isArray(a))return;
+        S.deductions[mk]=a.filter(function(x){return x&&isFinite(parseFloat(x.amt))&&parseFloat(x.amt)>0;})
+          .map(function(x){return {note:String(x.note||'').slice(0,40),amt:Math.max(0,num(x.amt))};});
+      });
+    }
     if(p.view&&typeof p.view.y==='number'&&typeof p.view.m==='number'&&p.view.m>=0&&p.view.m<12)S.view={y:p.view.y,m:p.view.m};
     if(p.lastImport&&p.lastImport.at)S.lastImport=p.lastImport;
   }catch(e){}
@@ -510,8 +553,12 @@ function load(){
 }
 
 function save(){
-  try{localStorage.setItem(KEY,JSON.stringify({settings:S.settings,entries:S.entries,view:S.view,lastImport:S.lastImport}));}catch(e){}
+  try{localStorage.setItem(KEY,JSON.stringify({settings:S.settings,entries:S.entries,deductions:S.deductions,view:S.view,lastImport:S.lastImport}));}catch(e){}
 }
+
+function dedKey(y,m){return y+'-'+pad2(m+1);}
+function dedsFor(y,m){var a=S.deductions[dedKey(y,m)];return Array.isArray(a)?a:[];}
+function escTxt(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 
 function calc(){
   var sal=num(S.settings.salary),div=Math.max(1,num(S.settings.divisor)),hpd=Math.max(0.5,num(S.settings.hoursPerDay)),mult=Math.max(1,num(S.settings.mult));
@@ -532,9 +579,12 @@ function calc(){
   var leaveDed=unpaidLeave*dayRate;
   var base=(workDays+offDays)*dayRate;
   var ot=extraHours*hourRate*mult;
+  var dlist=dedsFor(S.view.y,S.view.m),deds=0;
+  dlist.forEach(function(x){deds+=Math.max(0,num(x.amt));});
   return {dayRate:dayRate,hourRate:hourRate,workDays:workDays,workOnly:workOnly,offDays:offDays,extraHours:extraHours,extraDays:extraDays,doubleDays:doubleDays,
     calDays:calDays,manualDays:manualDays,emptyDays:emptyDays,paidLeave:paidLeave,unpaidLeave:unpaidLeave,leaveDed:leaveDed,
-    base:base,ot:ot,total:base+ot-leaveDed,days:n};
+    deds:deds,dedList:dlist,
+    base:base,ot:ot,net:base+ot-leaveDed-deds,total:base+ot-leaveDed-deds,days:n};
 }
 
 function renderHeader(){
@@ -553,6 +603,9 @@ function renderSummary(){
   var hasL=c.leaveDed>0;
   $('leaveSep').hidden=!hasL;$('leaveChip').hidden=!hasL;
   if(hasL)$('leaveDed').textContent=money(c.leaveDed);
+  var hasD=c.deds>0;
+  $('dedSep').hidden=!hasD;$('dedChip').hidden=!hasD;
+  if(hasD)$('dedTotal').textContent=money(c.deds);
   var rawPct=sal>0?(c.total/sal*100):0;
   var pb=sal>0?(c.base/sal*100):0,po=sal>0?(c.ot/sal*100):0;
   if(pb+po>100){var k=100/(pb+po);pb*=k;po*=k;}
@@ -612,8 +665,49 @@ function render(){
   renderSummary();
   renderCalendar();
   renderImportLine();
+  renderDeds();
   renderAnalytics();
   renderHistory();
+}
+
+/* ---------- deductions ---------- */
+function renderDeds(){
+  var dl=dedsFor(S.view.y,S.view.m),tot=0;
+  dl.forEach(function(x){tot+=Math.max(0,num(x.amt));});
+  $('dedSummary').textContent=dl.length?(dl.length+' بند · '+money(tot)+' ج.م'):'مفيش خصومات الشهر ده';
+  $('dedList').innerHTML=dl.map(function(x,i){
+    return '<div class="drow"><span class="dn">'+escTxt(x.note||'خصم')+'</span><span class="da">−'+money(x.amt)+' ج.م</span>'+
+      '<button class="dx" type="button" data-i="'+i+'" aria-label="حذف الخصم">✕</button></div>';
+  }).join('');
+}
+function paintDedPreview(){
+  var a=Math.max(0,num($('dedAmt').value)),c=calc();
+  $('dedPreview').textContent=a>0?('المستحق بعد الخصم: '+money(Math.max(0,c.total-a))+' ج.م · كان '+money(c.total)+' ج.م'):'اكتب المبلغ عشان تشوف أثره على المستحق.';
+}
+function openDedSheet(){
+  $('dedNote').value='';
+  $('dedAmt').value='';
+  $('dedAmt').style.borderColor='';
+  $('dedTitle').textContent='خصم جديد · '+MONTHS[S.view.m];
+  paintDedPreview();
+  openSheet('dedSheet');
+  setTimeout(function(){$('dedNote').focus();},250);
+}
+function saveDed(){
+  var a=Math.max(0,num($('dedAmt').value));
+  if(a<=0){$('dedAmt').style.borderColor='#F87800';$('dedAmt').focus();return;}
+  $('dedAmt').style.borderColor='';
+  var k=dedKey(S.view.y,S.view.m);
+  if(!Array.isArray(S.deductions[k]))S.deductions[k]=[];
+  S.deductions[k].push({note:$('dedNote').value.trim().slice(0,40)||'خصم',amt:a});
+  save();render();closeSheet();
+}
+function deleteDed(i){
+  var k=dedKey(S.view.y,S.view.m);
+  if(!Array.isArray(S.deductions[k])||S.deductions[k][i]===undefined)return;
+  S.deductions[k].splice(i,1);
+  if(!S.deductions[k].length)delete S.deductions[k];
+  save();render();
 }
 
 /* ---------- sheets ---------- */
@@ -848,13 +942,19 @@ function monthlyMap(){
     if(e.status==='extra'){r.extraDays++;r.extraHours+=Math.max(0,num(e.hours));}
     else r.workOnly++;
   });
+  Object.keys(S.deductions||{}).forEach(function(mk){
+    if(m[mk]||!Array.isArray(S.deductions[mk])||!S.deductions[mk].length)return;
+    m[mk]={workDays:0,workOnly:0,extraDays:0,doubleDays:0,offDays:0,extraHours:0,base:0,ot:0,total:0};
+  });
   Object.keys(m).forEach(function(mk){
     var r=m[mk];
     var paid=Math.min(r.offDays,FREE_LEAVE),unpaid=Math.max(0,r.offDays-FREE_LEAVE);
     r.paidLeave=paid;r.unpaidLeave=unpaid;r.leaveDed=unpaid*R.day;
     r.base=(r.workDays+r.offDays)*R.day;
     r.ot=r.extraHours*R.hour*R.mult;
-    r.total=r.base+r.ot-r.leaveDed;
+    var dl=Array.isArray(S.deductions[mk])?S.deductions[mk]:[];
+    r.deds=0;dl.forEach(function(x){r.deds+=Math.max(0,num(x.amt));});
+    r.total=r.base+r.ot-r.leaveDed-r.deds;
   });
   return m;
 }
@@ -1121,6 +1221,16 @@ function init(){
     $(id).addEventListener('change',paintSettingsPreview);
   });
   $('saveSettings').addEventListener('click',saveSettings);
+
+  $('btnAddDed').addEventListener('click',openDedSheet);
+  $('saveDed').addEventListener('click',saveDed);
+  ['dedNote','dedAmt'].forEach(function(id){$(id).addEventListener('input',paintDedPreview);});
+  $('dedList').addEventListener('click',function(ev){
+    var t=ev.target;
+    while(t&&t!==this&&!(t.getAttribute&&t.getAttribute('data-i')!==null))t=t.parentNode;
+    if(!t||t===this)return;
+    deleteDed(+t.getAttribute('data-i'));
+  });
 
   $('btnImport').addEventListener('click',function(){
     $('impStatus').textContent='';
