@@ -323,7 +323,8 @@ input[type="number"]:focus,select:focus{outline:none;border-color:var(--ink)}
         var plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:iv},key,ct);
         var data=JSON.parse(new TextDecoder().decode(plain));
         if(norm(data.name)!==norm(nm)){fail('الاسم مش مطابق للباسورد. اتأكد من الاسم زي ما المدير كتبه.');return;}
-        localStorage.setItem('my-salary-v1',JSON.stringify({settings:data.settings||{},entries:data.entries||{},view:data.view||null}));
+        var st=data.settings||(data.salary!==undefined?{salary:data.salary,divisor:data.divisor,hoursPerDay:data.hoursPerDay,mult:data.mult}:{});
+        localStorage.setItem('my-salary-v1',JSON.stringify({settings:st,entries:data.entries||{},view:data.view||null}));
         try{localStorage.setItem('yawmiyat-emp-name',String(data.name||''));}catch(e){}
         history.replaceState(null,'',location.pathname);
         location.reload();
