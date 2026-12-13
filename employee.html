@@ -1079,8 +1079,8 @@ function renderHistory(){
   var counts={all:all.length,work:0,extra:0,double:0,off:0};
   all.forEach(function(r){
     if(r.e.status==='off')counts.off++;
-    else if(r.e.status==='extra'){counts.extra++;counts.work++;}
-    else if(r.e.status==='double'){counts.double++;counts.work++;}
+    else if(r.e.status==='extra')counts.extra++;
+    else if(r.e.status==='double')counts.double++;
     else counts.work++;
   });
   Array.prototype.forEach.call(document.querySelectorAll('.fc'),function(el){
@@ -1089,7 +1089,7 @@ function renderHistory(){
   });
   var rows=all.filter(function(r){
     if(scope==='month'&&r.k.slice(0,7)!==curMk)return false;
-    if(f==='work')return r.e.status==='work'||r.e.status==='extra'||r.e.status==='double';
+    if(f==='work')return r.e.status==='work';
     if(f==='extra')return r.e.status==='extra';
     if(f==='double')return r.e.status==='double';
     if(f==='off')return r.e.status==='off';
