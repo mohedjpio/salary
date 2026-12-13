@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B0D0C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="يوميات — المدير">
+<meta name="description" content="يوميات — نسخة المدير: موظفين، أيام، مرتبات، ولينك خاص لكل موظف.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<title>يوميات — نسخة المدير</title>
+<style>
+
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --canvas:#0B0D0C;
+  --ink:#141615;
+  --dark:#2E3837;
+  --body:#2E3837;
+  --orange:#F87800;
+  --orange-deep:#A94E00;
+  --orange-soft:#FFF1E3;
+  --teal:#12908A;
+  --teal-deep:#0C5A54;
+  --teal-darkest:#08403F;
+  --teal-soft:#E4F1EF;
+  --g0:#F7F8F7;
+  --g1:#E9ECEA;
+  --g2:#D6DAD7;
+  --g3:#A6AAA7;
+  --g4:#6E7673;
+  --card:#FFFFFF;
+  --line:#E9ECEA;
+  --muted:#6E7673;
+  --soft:#E4F1EF;
+  --amber:#A94E00;
+  --amber-soft:#FFF1E3;
+  --shadow:0 1px 2px rgba(10,12,11,.05),0 18px 40px -26px rgba(10,12,11,.55);
+  --gap:14px;
+}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;color:var(--ink);
+  font-family:"Inter","SF Pro Display","Helvetica Now Display",-apple-system,"Segoe UI",system-ui,"Noto Sans Arabic",Tahoma,Arial,sans-serif;
+  font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(900px 480px at 85% -8%,rgba(18,144,138,.18) 0,rgba(18,144,138,0) 62%),
+    radial-gradient(700px 420px at 8% 8%,rgba(248,120,0,.10) 0,rgba(248,120,0,0) 60%),
+    var(--canvas);
+  background-attachment:fixed;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}
+input,select{font:inherit;color:inherit}
+h1,h2,h3,.amount b,.stat b,.mini-stats b,.hv,.day .num{letter-spacing:-.02em}
+.wrap{max-width:1060px;margin:0 auto;padding:16px 14px 30px;display:flex;flex-direction:column;gap:var(--gap)}
+/* pill header */
+.topbar{display:flex;align-items:center;gap:10px;background:var(--ink);border:1px solid #232827;border-radius:999px;padding:7px 8px 7px 7px;box-shadow:0 18px 40px -30px #000}
+.mark{height:38px;border-radius:999px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;background:#1D2221;border:1px solid #2E3837;padding:0 11px}
+.mark svg{height:16px;width:auto;display:block}
+.brand{min-width:0;flex:1}
+.brand h1{font-size:15px;font-weight:800;color:#F7F8F7;letter-spacing:-.03em;line-height:1.25}
+.brand p{font-size:11px;color:var(--g3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
+.icon-btn{width:38px;height:38px;border-radius:999px;background:#1D2221;border:1px solid #2E3837;display:grid;place-items:center;flex:0 0 auto;transition:background .15s}
+.icon-btn:active{background:#28302E}
+.icon-btn svg{stroke:#E9ECEA}
+/* layout */
+.layout{display:flex;flex-direction:column;gap:var(--gap)}
+.side{display:flex;flex-direction:column;gap:var(--gap)}
+.main-col{display:flex;flex-direction:column;gap:var(--gap);min-width:0}
+/* hero = light app window */
+.hero{position:relative;overflow:hidden;border-radius:24px;padding:16px 16px 14px;color:var(--ink);background:var(--card);border:1px solid rgba(255,255,255,.06);box-shadow:var(--shadow)}
+.hero::before{content:none}
+.hero-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}
+.hero-label{font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:0}
+.chip-btn{font-size:11.5px;font-weight:700;padding:6px 11px;border-radius:999px;background:var(--g1);color:var(--dark);border:1px solid var(--g2)}
+.chip-btn:active{background:var(--g2)}
+.amount{display:flex;align-items:baseline;gap:6px;margin-top:6px}
+.amount b{font-size:40px;line-height:1.02;font-weight:800;letter-spacing:-.045em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.amount span{font-size:12px;font-weight:600;color:var(--muted)}
+.hero-split{display:flex;align-items:center;gap:10px;margin-top:9px;font-size:12px;color:var(--dark);flex-wrap:wrap}
+.hero-split b{font-weight:800;font-variant-numeric:tabular-nums}
+.hero-split .sep{width:3px;height:3px;border-radius:50%;background:var(--g2)}
+.hero-split .k{display:inline-block;width:7px;height:7px;border-radius:2px;margin-inline-end:5px;vertical-align:0}
+.hero-split .k.teal{background:var(--teal)}
+.hero-split .k.orange{background:var(--orange)}
+.bar{display:flex;height:8px;border-radius:99px;background:var(--g1);margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.bar i.base{background:var(--teal);border-radius:99px 0 0 99px}
+.bar i.ot{background:var(--orange)}
+.bar-cap{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted);margin-top:7px;font-weight:600}
+/* stat cards */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 11px 11px;box-shadow:var(--shadow)}
+.stat span{display:block;font-size:10.5px;color:var(--muted);font-weight:600}
+.stat b{display:block;margin-top:3px;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.03em;color:var(--ink)}
+.stat b small{font-size:10px;font-weight:600;color:var(--muted);margin-inline-start:2px;letter-spacing:0}
+/* cards */
+.card{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:24px;padding:14px;box-shadow:var(--shadow)}
+.cal-head{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.cal-title{flex:1;text-align:center;min-width:0}
+.cal-title b{display:block;font-size:15px;font-weight:800;letter-spacing:-.03em}
+.cal-title span{display:block;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.nav-btn{width:38px;height:38px;border-radius:999px;background:var(--g1);border:1px solid var(--g2);display:grid;place-items:center;font-size:17px;line-height:1;color:var(--dark);padding-bottom:2px;flex:0 0 auto}
+.nav-btn:active{background:var(--g2)}
+.weekdays,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.weekdays div{text-align:center;font-size:10.5px;font-weight:700;color:var(--g3);padding:2px 0 5px;letter-spacing:0}
+.day{position:relative;min-height:52px;border-radius:13px;border:1px solid var(--g1);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:3px 2px;transition:transform .1s ease,background .15s}
+.day:active{transform:scale(.95)}
+.day .num{font-size:13.5px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.15;letter-spacing:-.02em}
+.day .tag{font-size:9.5px;line-height:1.1;color:var(--g3);height:11px;white-space:nowrap;font-weight:600}
+.day.empty{background:transparent;border-color:transparent;pointer-events:none;box-shadow:none}
+.day[data-status="work"]{background:var(--teal-soft);border-color:#BFDCD8}
+.day[data-status="work"] .num{color:var(--teal-darkest)}
+.day[data-status="work"] .tag{color:var(--teal-deep);font-weight:800}
+.day[data-status="extra"]{background:var(--orange-soft);border-color:#F8D2AE}
+.day[data-status="extra"] .num{color:var(--orange-deep)}
+.day[data-status="extra"] .tag{color:var(--orange-deep);font-weight:800}
+.day[data-status="double"]{background:var(--orange);border-color:#D96600}
+.day[data-status="double"] .num{color:#141615;font-weight:800}
+.day[data-status="double"] .tag{color:#141615;font-weight:800;height:auto;line-height:1.2;font-size:9px;padding-bottom:2px}
+.day[data-status="off"]{background:var(--g0);border-color:var(--g1)}
+.day[data-status="off"] .num{color:var(--g3)}
+.day[data-status="off"] .tag{color:var(--g3)}
+.day[data-src="cal"]{border-style:dashed;border-color:var(--teal)}
+.day[data-src="cal"]::after{content:"";position:absolute;top:5px;inset-inline-start:5px;width:4px;height:4px;border-radius:50%;background:var(--teal)}
+.day.is-today{box-shadow:inset 0 0 0 2px var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:11px;font-size:10.5px;color:var(--muted);font-weight:600}
+.legend i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-inline-end:5px;vertical-align:-1px;border:1px solid transparent}
+.sw.work{background:var(--teal-soft);border-color:#BFDCD8}
+.sw.extra{background:var(--orange-soft);border-color:#F8D2AE}
+.sw.double{background:var(--orange);border-color:#D96600}
+.sw.off{background:var(--g0);border-color:var(--g2)}
+.sw.cal{background:#fff;border:1px dashed var(--teal)}
+.hint{font-size:11px;color:var(--muted);margin-top:10px;line-height:1.7}
+.today-link{display:block;margin:10px auto 0;font-size:11.5px;font-weight:800;color:var(--ink);padding:8px 14px;border-radius:999px;background:var(--g1)}
+.today-link[hidden]{display:none}
+/* dark action on black canvas */
+.import-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;border-radius:999px;background:var(--ink);border:1px solid #2E3837;font-weight:800;font-size:13.5px;color:#F7F8F7;letter-spacing:-.01em}
+.import-btn:active{background:#1D2221}
+.import-btn .ico{font-size:14px;color:var(--orange)}
+.foot{font-size:11px;color:var(--g3);text-align:center;line-height:1.8;font-weight:600}
+/* overlay + sheets */
+.overlay{position:fixed;inset:0;z-index:40;background:rgba(8,10,9,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .22s}
+.overlay.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;z-index:50;inset-inline:0;bottom:0;max-height:90vh;overflow:auto;background:var(--card);border-radius:26px 26px 0 0;padding:6px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -18px 50px rgba(0,0,0,.45);transform:translateY(104%);transition:transform .28s cubic-bezier(.2,.85,.2,1);pointer-events:none;overscroll-behavior:contain}
+.sheet.on{transform:translateY(0);pointer-events:auto}
+.handle{width:40px;height:4px;border-radius:99px;background:var(--g2);margin:7px auto 13px}
+.sheet-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
+.sheet-head h3{font-size:17px;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
+.sheet-head .sub{font-size:11.5px;color:var(--muted);margin-top:2px;font-weight:600}
+.x{margin-inline-start:auto;width:34px;height:34px;border-radius:999px;background:var(--g1);color:var(--dark);display:grid;place-items:center;font-size:13px;flex:0 0 auto}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:center;gap:10px;min-height:60px;padding:11px 13px;border-radius:16px;border:1.5px solid var(--g1);background:#fff;text-align:start}
+.opt-txt{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0}
+.opt-txt b{font-size:14px;font-weight:800;letter-spacing:-.02em}
+.opt-txt em{font-style:normal;font-size:10.5px;color:var(--muted);font-weight:600}
+.radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--g2);flex:0 0 auto}
+.opt.sel{border-color:var(--ink);background:var(--g0)}
+.opt.sel .radio{border-color:var(--ink);background:radial-gradient(circle,var(--ink) 44%,#fff 47%)}
+.opt[data-pick="extra"].sel{border-color:var(--orange);background:var(--orange-soft)}
+.opt[data-pick="extra"].sel .radio{border-color:var(--orange);background:radial-gradient(circle,var(--orange) 44%,#fff 47%)}
+.opt[data-pick="double"].sel{border-color:var(--orange);background:var(--orange-soft)}
+.opt[data-pick="double"].sel .radio{border-color:var(--orange);background:radial-gradient(circle,var(--orange) 44%,#fff 47%)}
+.extra{display:none;margin-top:10px;padding:12px;border-radius:18px;background:var(--orange-soft);border:1px solid #F8D2AE}
+.extra.on{display:block}
+.extra label{display:block;font-size:11.5px;font-weight:800;color:var(--orange-deep);margin-bottom:8px}
+.chips{display:flex;gap:7px;margin-bottom:9px}
+.chip{flex:1;min-height:42px;border-radius:12px;background:#fff;border:1px solid #F8D2AE;color:var(--orange-deep);font-weight:800;font-size:14px}
+.chip.sel{background:var(--orange);border-color:var(--orange);color:var(--ink)}
+input[type="number"]{width:100%;min-height:50px;padding:11px 13px;border-radius:14px;border:1.5px solid #EFDCC6;background:#fff;font-size:17px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+input[type="number"]:focus,select:focus{outline:none;border-color:var(--ink)}
+.preview{font-size:11px;color:var(--orange-deep);margin-top:9px;line-height:1.7;font-weight:600}
+.actions{display:flex;gap:8px;margin-top:14px}
+.btn{flex:1;min-height:52px;border-radius:16px;font-weight:800;font-size:14.5px;letter-spacing:-.01em}
+.btn-primary{background:var(--orange);color:var(--ink);box-shadow:0 14px 26px -18px rgba(248,120,0,.9)}
+.btn-primary:active{filter:brightness(.94)}
+.btn-ghost{background:var(--g1);border:1px solid var(--g2);color:var(--dark)}
+.btn-ghost:disabled{opacity:.45}
+.field{margin-bottom:11px}
+.field label{display:block;font-size:11.5px;font-weight:800;color:var(--dark);margin-bottom:5px;letter-spacing:-.01em}
+.field input,.field select{width:100%;min-height:50px;padding:12px 13px;border-radius:14px;border:1.5px solid var(--line);background:var(--g0);font-size:15px;font-weight:700;text-align:start}
+.mini{font-size:10.5px;color:var(--muted);margin-top:4px;line-height:1.6}
+.note{font-size:11px;color:var(--dark);background:var(--g0);border:1px solid var(--line);border-radius:14px;padding:10px 12px;line-height:1.75;margin-top:4px}
+.drop{display:flex;flex-direction:column;align-items:center;gap:3px;padding:22px 14px;border-radius:18px;border:2px dashed var(--g2);background:var(--g0);text-align:center;margin-bottom:10px;cursor:pointer}
+.drop b{font-size:13.5px;font-weight:800}
+.drop em{font-style:normal;font-size:11px;color:var(--muted);font-weight:600}
+.drop .ico{font-size:18px;color:var(--orange)}
+.drop.hot{border-color:var(--orange);background:var(--orange-soft)}
+.import-status{font-size:11.5px;color:var(--dark);background:var(--teal-soft);border-radius:14px;padding:10px 12px;line-height:1.75;margin-top:10px;font-weight:600}
+.import-status:empty{display:none}
+/* analytics */
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:2px 2px 10px}
+.sec-head h2{font-size:15px;font-weight:800;letter-spacing:-.03em;margin:0;color:var(--ink)}
+.sec-sub{font-size:10.5px;color:var(--muted);text-align:end;font-weight:600}
+.chart{width:100%;height:auto;display:block}
+.chart .bar{cursor:pointer}
+.chart .bar rect{transition:opacity .15s}
+.chart .bar:hover rect{opacity:1}
+.empty{font-size:11.5px;color:var(--muted);text-align:center;padding:16px 6px;line-height:1.8;font-weight:600}
+.mini-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.mini-stats>div{background:var(--g0);border:1px solid var(--line);border-radius:14px;padding:8px 9px;min-width:0}
+.mini-stats span{display:block;font-size:9.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.mini-stats b{display:block;font-size:12.5px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.03em}
+.breakdown{margin-top:13px}
+.bd-title{font-size:11.5px;color:var(--dark);margin-bottom:7px;font-weight:700}
+.bd-bar{display:flex;height:11px;border-radius:99px;overflow:hidden;background:var(--g1)}
+.bd-bar i{display:block;height:100%}
+.bd-bar .bw{background:var(--teal)}
+.bd-bar .be{background:var(--orange)}
+.bd-bar .bd2{background:var(--orange-deep)}
+.bd-bar .bo{background:var(--g2)}
+.bd-legend{display:flex;flex-wrap:wrap;gap:5px 12px;margin-top:8px;font-size:10px;color:var(--muted);font-weight:600}
+.bd-legend i{width:8px;height:8px;border-radius:2px;display:inline-block;margin-inline-end:4px}
+.cmp{font-size:11px;color:var(--dark);background:var(--g0);border:1px solid var(--line);border-radius:12px;padding:9px 10px;margin-top:12px;line-height:1.7;font-weight:600}
+.filter-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+.fchip{font-size:11px;font-weight:800;padding:7px 10px;border-radius:999px;background:var(--g0);border:1px solid var(--g1);color:var(--dark);min-height:36px;letter-spacing:-.02em}
+.fchip.on{background:var(--ink);border-color:var(--ink);color:#F7F8F7}
+.fchip .fc{font-style:normal;font-size:9.5px;opacity:.65;margin-inline-start:4px}
+.scope{flex:1;min-height:42px;border-radius:999px;border:1.5px solid var(--g1);background:var(--g0);font-size:11.5px;font-weight:700;padding:0 10px;min-width:110px;color:var(--dark)}
+.search{flex:1.5;min-height:42px;border-radius:999px;border:1.5px solid var(--g1);background:var(--g0);font-size:11.5px;font-weight:600;padding:0 14px;min-width:130px}
+.search:focus,.scope:focus{outline:none;border-color:var(--ink);background:#fff}
+.hist-list{margin-top:4px;display:flex;flex-direction:column;gap:6px}
+.hrow{display:flex;align-items:center;gap:8px;width:100%;padding:9px 11px;border-radius:14px;background:#fff;border:1px solid var(--line);text-align:start;min-height:46px}
+.hrow:active{background:var(--g0)}
+.hd{flex:1;font-size:11.5px;color:var(--dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.ht{font-size:9.5px;font-weight:800;padding:3px 8px;border-radius:999px;white-space:nowrap;flex:0 0 auto}
+.ht.t-work{background:var(--teal-soft);color:var(--teal-deep)}
+.ht.t-extra{background:var(--orange-soft);color:var(--orange-deep)}
+.ht.t-double{background:var(--orange);color:#141615}
+.ht.t-off{background:var(--g0);color:var(--g3)}
+.hv{font-size:11.5px;font-weight:800;font-variant-numeric:tabular-nums;min-width:64px;text-align:end;color:var(--ink);flex:0 0 auto;letter-spacing:-.03em}
+.hv small{font-size:9px;font-weight:600;color:var(--muted);margin-inline-start:2px;letter-spacing:0}
+@media (min-width:900px){
+.wrap{padding:22px 22px 44px}
+.topbar{max-width:430px;align-self:flex-start}
+.layout{display:grid;grid-template-columns:392px 1fr;gap:var(--gap);align-items:start}
+.side{position:sticky;top:18px}
+.day{min-height:64px;border-radius:15px}
+.day .num{font-size:14.5px}
+.amount b{font-size:44px}
+.card,.hero{border-radius:26px}
+.sheet{inset:auto;top:50%;left:50%;right:auto;bottom:auto;width:440px;max-width:92vw;max-height:86vh;border-radius:26px;padding:18px 20px 20px;transform:translate(-50%,-46%) scale(.97);opacity:0;transition:opacity .18s,transform .2s}
+.sheet.on{transform:translate(-50%,-50%) scale(1);opacity:1}
+.handle{display:none}
+}
+
+/* --- manager --- */
+.wrap.m{max-width:920px;margin:0 auto;padding:14px 14px 40px}
+.tabs{display:flex;gap:6px;background:#141615;border:1px solid #232827;border-radius:999px;padding:5px;margin:12px 0 14px}
+.tab{flex:1;min-height:40px;border-radius:999px;font-weight:800;font-size:13.5px;color:#A6AAA7}
+.tab.on{background:#F87800;color:#141615}
+.mrow{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.mmonth{display:flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 6px;box-shadow:var(--shadow)}
+.mmonth b{font-size:13.5px;font-weight:800;letter-spacing:-.02em;min-width:96px;text-align:center}
+.mnav{width:32px;height:32px;border-radius:999px;background:var(--g1);color:var(--dark);display:grid;place-items:center;font-size:16px;font-weight:800;line-height:1}
+.madd{flex:0 0 auto;min-height:42px;padding:0 16px;border-radius:999px;font-size:13px;margin-inline-start:auto;max-width:150px}
+.mtotal{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#141615;border:1px solid #232827;border-radius:22px;padding:16px 18px;margin-bottom:12px;color:#F7F8F7;flex-wrap:wrap}
+.mtotal .mlab{display:block;font-size:11px;color:#A6AAA7;font-weight:700;margin-bottom:2px}
+.mtotal b{font-size:28px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.mtotal .mcur{font-size:12px;color:#A6AAA7;margin-inline-start:5px}
+.mtotal .mmeta{font-size:11.5px;color:#A6AAA7;font-weight:700}
+.ecard{background:#fff;border:1px solid var(--line);border-radius:22px;padding:14px 16px;margin-bottom:10px;box-shadow:var(--shadow)}
+.ehead{display:flex;align-items:baseline;gap:8px}
+.ehead b{font-size:15.5px;font-weight:800;letter-spacing:-.02em}
+.esal{font-size:11px;color:var(--muted);font-weight:700;margin-inline-start:auto}
+.etot{display:flex;align-items:baseline;gap:4px;margin-top:6px}
+.etot b{font-size:26px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.etot span{font-size:11px;color:var(--muted)}
+.emeta{font-size:11.5px;color:var(--dark);font-weight:700;margin:4px 0 10px}
+.bar{height:7px;border-radius:99px;background:var(--g1);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px}
+.eacts{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.ebtn{flex:1;min-width:70px;min-height:40px;border-radius:12px;background:var(--g1);border:1px solid var(--g2);font-weight:800;font-size:12px;color:var(--dark)}
+.ebtn.del{color:#A94E00;background:var(--orange-soft);border-color:#F8D2AE;flex:0 0 auto;min-width:60px}
+.mempty,.mempty2{text-align:center;padding:26px 18px;border:2px dashed var(--g2);border-radius:22px;color:var(--muted);display:flex;flex-direction:column;gap:6px;font-size:12px;line-height:1.7}
+.mempty b{color:var(--dark);font-size:14px}
+.mempty[hidden]{display:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dow-row{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:5px;font-size:10px;color:var(--muted);font-weight:800;text-align:center}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal .day{min-height:56px;border-radius:12px}
+.legend{margin-top:12px}
+.legend span{margin-inline-end:12px}
+textarea{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:14px;padding:12px;font:inherit;font-size:12px;background:var(--g0);color:var(--dark);word-break:break-all;resize:vertical}
+.card.mchart,.card.mtable-card{border-radius:22px;padding:14px 16px;margin-bottom:12px}
+.crow{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:12px}
+.cname{width:84px;flex:0 0 auto;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctrack{flex:1;height:12px;border-radius:99px;background:var(--g1);overflow:hidden}
+.ctrack i{display:block;height:100%;border-radius:99px;background:var(--orange)}
+.cval{width:82px;text-align:end;font-weight:800;font-variant-numeric:tabular-nums;flex:0 0 auto}
+.trow{display:grid;grid-template-columns:1.4fr .6fr .6fr .7fr .6fr .9fr;gap:6px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--g1);font-size:12px;text-align:center}
+.trow.thead{font-size:10.5px;color:var(--muted);font-weight:800;border-bottom-color:var(--g2)}
+.trow .tname{text-align:start;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trow .tval{font-weight:800;font-variant-numeric:tabular-nums}
+.tab[hidden],section[hidden]{display:none}
+@media (max-width:420px){.trow{grid-template-columns:1.3fr .55fr .55fr .6fr .55fr .85fr;font-size:11px}.cname{width:64px}.cval{width:70px}}
+
+</style>
+</head>
+<body>
+<div class="wrap m">
+  <header class="topbar">
+    <div class="mark">
+      <svg viewBox="0 0 4424 986.28" role="img" aria-label="Yawmiyat" focusable="false"><g transform="translate(30,756.28) scale(1,-1)">
+  <g fill="#F7F8F7"><g transform="translate(-17,0)"><path fill-rule="evenodd" d="M570 604 361 305V61Q361 35 344.0 17.5Q327 0 303 0Q278 0 260.5 17.5Q243 35 243 61V319L35 595Q17 619 17 642Q17 668 37.5 685.5Q58 703 81 703Q109 703 130 675L306 432L471 673Q492 703 521 703Q545 703 563.0 685.0Q581 667 581 641Q581 621 570 604Z"/></g></g>
+  <g fill="#F7F8F7"><g transform="translate(537,0)"><path fill-rule="evenodd" d="M558 484V61Q558 35 541.0 17.5Q524 0 498 0Q472 0 455.5 17.0Q439 34 438 60Q413 31 370.5 10.5Q328 -10 281 -10Q212 -10 156.0 25.5Q100 61 67.5 124.0Q35 187 35 267Q35 347 67.0 410.5Q99 474 154.5 509.5Q210 545 277 545Q325 545 367.0 527.5Q409 510 438 483V484Q438 510 455.0 527.5Q472 545 498 545Q524 545 541.0 528.0Q558 511 558 484Z M443 267Q443 339 402.0 387.0Q361 435 296 435Q232 435 191.0 387.0Q150 339 150 267Q150 195 190.5 147.5Q231 100 296 100Q361 100 402.0 147.5Q443 195 443 267Z"/></g></g>
+  <g fill="#F7F8F7"><g transform="translate(1121,0)"><path fill-rule="evenodd" d="M738 473Q738 464 734 450L581 38Q575 20 559.5 9.5Q544 -1 526 -1L518 0Q484 2 467 38L382 284L301 38Q284 2 250 0L242 -1Q224 -1 208.5 9.5Q193 20 187 38L34 450Q30 461 30 473Q30 498 46.5 516.5Q63 535 90 535Q110 535 124.5 525.5Q139 516 145 497L253 204L332 418Q348 455 387 455Q408 455 419.5 446.0Q431 437 439 418L516 209L623 497Q629 516 644.0 525.5Q659 535 681 535Q705 535 721.5 517.5Q738 500 738 473Z"/></g></g>
+  <g fill="#F7F8F7"><g transform="translate(1848,0)"><path fill-rule="evenodd" d="M857 317V61Q857 35 840.0 17.5Q823 0 797 0Q771 0 754.0 17.5Q737 35 737 61V317Q737 372 715.5 403.5Q694 435 640 435Q584 435 552.5 401.5Q521 368 521 317V61Q521 35 504.0 17.5Q487 0 461 0Q435 0 418.0 17.5Q401 35 401 61V317Q401 372 379.5 403.5Q358 435 304 435Q248 435 216.5 401.5Q185 368 185 317V61Q185 35 168.0 17.5Q151 0 125 0Q99 0 82.0 17.5Q65 35 65 61V474Q65 500 82.0 517.5Q99 535 125 535Q151 535 168.0 517.5Q185 500 185 474V458Q212 494 253.5 519.5Q295 545 346 545Q472 545 507 435Q530 477 576.5 511.0Q623 545 682 545Q781 545 819.0 484.5Q857 424 857 317Z"/></g></g>
+  <g fill="#F7F8F7"><g transform="translate(2702,0)"><path fill-rule="evenodd" d="M118 0Q92 0 75.0 17.5Q58 35 58 61V474Q58 500 75.0 517.5Q92 535 118 535Q144 535 161.0 517.5Q178 500 178 474V61Q178 35 161.0 17.5Q144 0 118 0Z"/></g></g>
+  <circle cx="2820" cy="659.5" r="66.78" fill="#F87800"/>
+  <g fill="#F7F8F7"><g transform="translate(2862,0)"><path fill-rule="evenodd" d="M522 474V49Q522 -81 452.0 -140.5Q382 -200 265 -200Q231 -200 195.5 -194.5Q160 -189 138 -180Q89 -159 89 -122Q89 -115 92 -106Q98 -84 112.5 -72.5Q127 -61 144 -61Q154 -61 163 -64Q170 -67 187.5 -74.0Q205 -81 224.5 -85.5Q244 -90 265 -90Q336 -90 369.5 -59.5Q403 -29 403 45V55Q351 -10 241 -10Q189 -10 149.0 14.5Q109 39 87.0 82.5Q65 126 65 182V474Q65 500 82.0 517.5Q99 535 125 535Q151 535 168.0 517.5Q185 500 185 474V218Q185 155 212.5 127.5Q240 100 293 100Q345 100 373.5 130.5Q402 161 402 218V474Q402 500 419.0 517.5Q436 535 462 535Q488 535 505.0 517.5Q522 500 522 474Z"/></g></g>
+  <g fill="#F7F8F7"><g transform="translate(3399,0)"><path fill-rule="evenodd" d="M558 484V61Q558 35 541.0 17.5Q524 0 498 0Q472 0 455.5 17.0Q439 34 438 60Q413 31 370.5 10.5Q328 -10 281 -10Q212 -10 156.0 25.5Q100 61 67.5 124.0Q35 187 35 267Q35 347 67.0 410.5Q99 474 154.5 509.5Q210 545 277 545Q325 545 367.0 527.5Q409 510 438 483V484Q438 510 455.0 527.5Q472 545 498 545Q524 545 541.0 528.0Q558 511 558 484Z M443 267Q443 339 402.0 387.0Q361 435 296 435Q232 435 191.0 387.0Q150 339 150 267Q150 195 190.5 147.5Q231 100 296 100Q361 100 402.0 147.5Q443 195 443 267Z"/></g></g>
+  <g fill="#F7F8F7"><g transform="translate(4000,0)"><path fill-rule="evenodd" d="M360 64Q360 37 330.5 18.5Q301 0 264 0Q202 0 159.5 26.5Q117 53 117 139V415H71Q47 415 31.0 431.0Q15 447 15 471Q15 494 31.0 509.5Q47 525 71 525H117V589Q117 615 134.5 632.5Q152 650 178 650Q203 650 220.0 632.5Q237 615 237 589V525H308Q332 525 348.0 509.0Q364 493 364 469Q364 446 348.0 430.5Q332 415 308 415H237V144Q237 123 248.0 113.5Q259 104 278 104Q286 104 300 108Q312 113 323 113Q337 113 348.5 99.5Q360 86 360 64Z"/></g></g>
+</g></svg>
+    </div>
+    <div class="brand">
+      <h1>نسخة المدير</h1>
+      <p id="mSub">—</p>
+    </div>
+    <a class="icon-btn" href="./index.html" title="نسخة الموظف الواحد" aria-label="نسخة الموظف الواحد">↗</a>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab on" data-tab="emp" role="tab">الموظفين</button>
+    <button class="tab" data-tab="stats" role="tab">التحليلات</button>
+  </div>
+
+  <section id="tabEmp">
+    <div class="mrow">
+      <div class="mmonth">
+        <button class="mnav" id="prevM" aria-label="الشهر اللي فات">›</button>
+        <b id="mLabel">—</b>
+        <button class="mnav" id="nextM" aria-label="الشهر اللي جاي">‹</button>
+      </div>
+      <button class="btn btn-primary madd" id="addEmp">+ موظف جديد</button>
+    </div>
+
+    <div class="mtotal" id="mTotal">
+      <div>
+        <span class="mlab">إجمالي مرتبات الشهر</span>
+        <b id="mTotalVal">0.00</b><span class="mcur">ج.م</span>
+      </div>
+      <div class="mmeta" id="mTotalMeta">—</div>
+    </div>
+
+    <div id="empList"></div>
+    <div class="mempty" id="empEmpty">
+      <b>لسه مفيش موظفين</b>
+      <span>اضغط «+ موظف جديد»، اكتب اسمه ومرتبه، وبعدها علّم أيامه وابعتله لينكه.</span>
+    </div>
+  </section>
+
+  <section id="tabStats" hidden>
+    <div class="mrow">
+      <div class="mmonth">
+        <button class="mnav" id="prevM2" aria-label="الشهر اللي فات">›</button>
+        <b id="mLabel2">—</b>
+        <button class="mnav" id="nextM2" aria-label="الشهر اللي جاي">‹</button>
+      </div>
+    </div>
+    <div class="card mchart"><div class="sec-head"><h2>إجمالي كل موظف</h2><span class="sec-sub" id="chartSub">—</span></div><div id="chartBox"></div></div>
+    <div class="card mtable-card">
+      <div class="sec-head"><h2>تفاصيل الشهر</h2><span class="sec-sub">أيام الشغل · التطبيقة · الزيادة · الإجمالي</span></div>
+      <div class="mtable" id="mTable"></div>
+    </div>
+  </section>
+</div>
+
+<div class="sheet" id="empSheet" role="dialog" aria-modal="true" aria-labelledby="empTitle">
+  <div class="handle"></div>
+  <div class="sheet-head"><div><h3 id="empTitle">موظف جديد</h3><div class="sub">البيانات اللي بيتحسب عليها مرتبه</div></div><button class="x" data-close="empSheet">✕</button></div>
+  <div class="field"><label for="eName">الاسم</label><input id="eName" placeholder="مثال: أحمد سيد" autocomplete="off"></div>
+  <div class="grid2">
+    <div class="field"><label for="eSalary">المرتب الشهري</label><input id="eSalary" type="number" inputmode="decimal" value="6500"></div>
+    <div class="field"><label for="eDiv">أيام الشهر (القاسم)</label><input id="eDiv" type="number" inputmode="decimal" value="30"></div>
+  </div>
+  <div class="grid2">
+    <div class="field"><label for="eHours">ساعات اليوم</label><input id="eHours" type="number" inputmode="decimal" value="8"></div>
+    <div class="field"><label for="eMult">معامل الزيادة</label>
+      <select id="eMult"><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5" selected>1.5×</option><option value="2">2×</option></select>
+    </div>
+  </div>
+  <div class="mini" id="ePreview">—</div>
+  <div class="actions"><button class="btn btn-ghost" data-close="empSheet">إلغاء</button><button class="btn btn-primary" id="eSave">احفظ</button></div>
+</div>
+
+<div class="sheet" id="daySheet" role="dialog" aria-modal="true" aria-labelledby="dayTitle">
+  <div class="handle"></div>
+  <div class="sheet-head"><div><h3 id="dayTitle">—</h3><div class="sub" id="daySub">—</div></div><button class="x" data-close="daySheet">✕</button></div>
+  <div class="dow-row" id="dowRow"></div>
+  <div class="cal" id="cal"></div>
+  <div class="legend-row">
+    <span><i class="sw work"></i>شغل</span><span><i class="sw extra"></i>زيادة</span><span><i class="sw double"></i>تطبيقة</span><span><i class="sw off"></i>إجازة</span>
+  </div>
+</div>
+
+<div class="sheet" id="pickSheet" role="dialog" aria-modal="true" aria-labelledby="pickTitle">
+  <div class="handle"></div>
+  <div class="sheet-head"><div><h3 id="pickTitle">—</h3><div class="sub" id="pickSub">—</div></div><button class="x" data-close="pickSheet">✕</button></div>
+  <div class="opts" id="dayOpts">
+    <button class="opt" data-pick="work"><span class="opt-txt"><b>شغل</b><em>يوم كامل بالساعات الأساسية</em></span><i class="radio"></i></button>
+    <button class="opt" data-pick="extra"><span class="opt-txt"><b>شغل + ساعات زيادة</b><em>الزيادة بتتحسب بمعامل إضافي</em></span><i class="radio"></i></button>
+    <button class="opt" data-pick="double"><span class="opt-txt"><b>تطبيقة</b><em id="doubleHint">يومين شغل في يوم واحد — ضعف قيمة اليوم</em></span><i class="radio"></i></button>
+    <button class="opt" data-pick="off"><span class="opt-txt"><b>إجازة</b><em>مش بتتحسب في المستحق</em></span><i class="radio"></i></button>
+  </div>
+  <div class="extra" id="extraBox"><label>عدد ساعات الزيادة</label>
+    <div class="chips" id="chips"><button class="chip" data-h="1">1</button><button class="chip" data-h="2">2</button><button class="chip" data-h="3">3</button><button class="chip" data-h="4">4</button></div>
+    <input id="extraHours" type="number" inputmode="decimal" min="0" step="0.5" value="2">
+    <div class="preview" id="extraPreview">—</div>
+  </div>
+  <div class="actions"><button class="btn btn-ghost" id="clearDay">مسح اليوم</button><button class="btn btn-primary" id="saveDay">حفظ</button></div>
+</div>
+
+<div class="sheet" id="linkSheet" role="dialog" aria-modal="true" aria-labelledby="linkTitle">
+  <div class="handle"></div>
+  <div class="sheet-head"><div><h3 id="linkTitle">لينك الموظف</h3><div class="sub" id="linkSub">—</div></div><button class="x" data-close="linkSheet">✕</button></div>
+  <div id="linkForm">
+    <div class="field"><label for="lPw">باسورد الموظف</label><input id="lPw" type="text" autocomplete="off" placeholder="اكتب باسورد مختلف لكل موظف"></div>
+    <div class="field"><label for="lPw2">تأكيد الباسورد</label><input id="lPw2" type="text" autocomplete="off" placeholder="اكتبه تاني"></div>
+    <div class="note">اللينك فيه بيانات الموظف مشفّرة بالباسورد ده. الباسورد مش بيتخزن عندنا، فاحفظه وابعته للموظف. لو نسيته اعمل لينك جديد بباسورد جديد.</div>
+    <div class="actions"><button class="btn btn-ghost" data-close="linkSheet">إلغاء</button><button class="btn btn-primary" id="genLink">طلّع اللينك</button></div>
+  </div>
+  <div id="linkOut" hidden>
+    <div class="field"><label>اللينك</label><textarea id="linkTxt" readonly rows="3"></textarea></div>
+    <div class="actions"><button class="btn btn-primary" id="copyLink">انسخ اللينك</button><button class="btn btn-ghost" id="newLink">لينك تاني</button></div>
+    <div class="note">ابعت اللينك ده للموظف. لما يفتحه هيكتب اسمه والباسورد ويشوف تفاصيله. لو عدّلت أيامه بعد كده، اعمل لينك جديد وابعتهوله.</div>
+  </div>
+</div>
+
+<script>
+var KEY='yawmiyat-manager-v1';
+var DEF={salary:6500,divisor:30,hoursPerDay:8,mult:1.5};
+var MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+var DOW=['أحد','اثن','ثلا','أرب','خمي','جمع','سبت'];
+var M={employees:[],view:null};
+function $(id){return document.getElementById(id);}
+function pad2(n){return n<10?'0'+n:''+n;}
+function dkey(y,m,d){return y+'-'+pad2(m+1)+'-'+pad2(d);}
+function daysInMonth(y,m){return new Date(y,m+1,0).getDate();}
+function num(v){var n=parseFloat(v);return isFinite(n)?n:0;}
+function money(n){n=isFinite(n)?n:0;return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function hrs(n){n=Math.round(num(n)*100)/100;return n.toLocaleString('en-US',{maximumFractionDigits:2});}
+function uid(){return 'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function loadM(){
+  try{
+    var raw=localStorage.getItem(KEY); if(!raw)return;
+    var p=JSON.parse(raw); if(!p||typeof p!=='object')return;
+    if(Array.isArray(p.employees))M.employees=p.employees.filter(function(e){return e&&e.name;}).map(function(e){
+      return {id:e.id||uid(),name:String(e.name),salary:num(e.salary)||DEF.salary,divisor:num(e.divisor)||DEF.divisor,
+              hoursPerDay:num(e.hoursPerDay)||DEF.hoursPerDay,mult:num(e.mult)||DEF.mult,entries:(e.entries&&typeof e.entries==='object')?e.entries:{}};
+    });
+    if(p.view&&typeof p.view.y==='number')M.view={y:p.view.y,m:p.view.m};
+  }catch(e){}
+}
+function saveM(){try{localStorage.setItem(KEY,JSON.stringify({employees:M.employees,view:M.view}));}catch(e){}}
+
+function calc(e,y,m){
+  var sal=num(e.salary),div=Math.max(1,num(e.divisor)),hpd=Math.max(.5,num(e.hoursPerDay)),mult=Math.max(1,num(e.mult));
+  var dayRate=sal/div,hourRate=dayRate/hpd,n=daysInMonth(y,m);
+  var wd=0,off=0,eh=0,ed=0,dd=0,wo=0,empty=0;
+  for(var d=1;d<=n;d++){
+    var x=e.entries[dkey(y,m,d)];
+    if(!x){empty++;continue;}
+    if(x.status==='off'){off++;continue;}
+    if(x.status==='double'){wd+=2;dd++;continue;}
+    wd++;
+    if(x.status==='extra'){ed++;eh+=Math.max(0,num(x.hours));}else wo++;
+  }
+  var base=wd*dayRate,ot=eh*hourRate*mult;
+  return {dayRate:dayRate,hourRate:hourRate,workDays:wd,workOnly:wo,offDays:off,extraHours:eh,extraDays:ed,doubleDays:dd,emptyDays:empty,base:base,ot:ot,total:base+ot,mult:mult};
+}
+function monthTotal(y,m){var t=0,days=0;M.employees.forEach(function(e){var c=calc(e,y,m);t+=c.total;days+=c.workDays;});return {total:t,days:days};}
+
+function render(){
+  var y=M.view.y,m=M.view.m;
+  $('mLabel').textContent=MN[m]+' '+y;
+  $('mLabel2').textContent=MN[m]+' '+y;
+  var mt=monthTotal(y,m);
+  $('mTotalVal').textContent=money(mt.total);
+  $('mTotalMeta').textContent=M.employees.length+' موظف · '+mt.days+' يوم شغل محسوب';
+  $('mSub').textContent=M.employees.length?M.employees.length+' موظف':'';
+
+  var box=$('empList');box.innerHTML='';
+  $('empEmpty').hidden=M.employees.length>0;
+  M.employees.forEach(function(e){
+    var c=calc(e,y,m);
+    var el=document.createElement('div');el.className='ecard';el.setAttribute('data-id',e.id);
+    var pct=num(e.salary)>0?Math.min(100,c.total/num(e.salary)*100):0;
+    el.innerHTML='<div class="ehead"><b>'+esc(e.name)+'</b><span class="esal">المرتب '+money(e.salary)+'</span></div>'+
+      '<div class="etot"><b>'+money(c.total)+'</b><span>ج.م</span></div>'+
+      '<div class="emeta">'+c.workDays+' يوم شغل · '+c.doubleDays+' تطبيقة · '+hrs(c.extraHours)+' س زيادة · '+c.offDays+' إجازة</div>'+
+      '<div class="bar"><i style="width:'+pct.toFixed(1)+'%;background:var(--teal)"></i></div>'+
+      '<div class="eacts"><button class="ebtn" data-act="days">الأيام</button><button class="ebtn" data-act="link">لينك الموظف</button><button class="ebtn" data-act="edit">تعديل</button><button class="ebtn del" data-act="del">حذف</button></div>';
+    box.appendChild(el);
+  });
+  renderStats(y,m);
+}
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
+function renderStats(y,m){
+  var tb=$('mTable');
+  if(!M.employees.length){tb.innerHTML='<div class="mempty2">ضيف موظف الأول عشان تشوف التحليلات.</div>';$('chartBox').innerHTML='';$('chartSub').textContent='—';return;}
+  var max=0;M.employees.forEach(function(e){max=Math.max(max,calc(e,y,m).total);});
+  var rows='<div class="trow thead"><span>الموظف</span><span>شغل</span><span>تطبيقة</span><span>زيادة</span><span>إجازة</span><span>الإجمالي</span></div>';
+  var chart='';
+  M.employees.forEach(function(e){
+    var c=calc(e,y,m);
+    rows+='<div class="trow"><span class="tname">'+esc(e.name)+'</span><span>'+c.workDays+'</span><span>'+c.doubleDays+'</span><span>'+hrs(c.extraHours)+' س</span><span>'+c.offDays+'</span><span class="tval">'+money(c.total)+'</span></div>';
+    var w=max>0?(c.total/max*100):0;
+    chart+='<div class="crow"><span class="cname">'+esc(e.name)+'</span><div class="ctrack"><i style="width:'+w.toFixed(1)+'%"></i></div><span class="cval">'+money(c.total)+'</span></div>';
+  });
+  tb.innerHTML=rows;
+  $('chartBox').innerHTML=chart;
+  $('chartSub').textContent='إجمالي '+money(monthTotal(y,m).total)+' ج.م';
+}
+
+/* ---------- sheets ---------- */
+function openSheet(id){$(id).classList.add('on');document.body.style.overflow='hidden';}
+function closeSheet(id){$(id).classList.remove('on');document.body.style.overflow='';}
+document.querySelectorAll('[data-close]').forEach(function(b){b.addEventListener('click',function(){closeSheet(b.getAttribute('data-close'));});});
+
+var editingId=null;
+function openEmpSheet(id){
+  editingId=id||null;
+  var e=id?M.employees.filter(function(x){return x.id===id;})[0]:null;
+  $('empTitle').textContent=e?'تعديل بيانات موظف':'موظف جديد';
+  $('eName').value=e?e.name:'';
+  $('eSalary').value=e?e.salary:DEF.salary;
+  $('eDiv').value=e?e.divisor:DEF.divisor;
+  $('eHours').value=e?e.hoursPerDay:DEF.hoursPerDay;
+  $('eMult').value=String(e?e.mult:DEF.mult);
+  updEmpPreview();
+  openSheet('empSheet');
+  setTimeout(function(){$('eName').focus();},250);
+}
+function updEmpPreview(){
+  var sal=num($('eSalary').value),div=Math.max(1,num($('eDiv').value)),hpd=Math.max(.5,num($('eHours').value)),mult=Math.max(1,num($('eMult').value));
+  var day=sal/div,h=day/hpd;
+  $('ePreview').textContent='اليوم '+money(day)+' ج.م · الساعة '+money(h)+' ج.م · التطبيقة '+money(day*2)+' ج.م · ساعة الزيادة '+money(h*mult)+' ج.م';
+}
+['eSalary','eDiv','eHours','eMult'].forEach(function(id){$(id).addEventListener('input',updEmpPreview);$(id).addEventListener('change',updEmpPreview);});
+$('addEmp').addEventListener('click',function(){openEmpSheet(null);});
+$('eSave').addEventListener('click',function(){
+  var name=$('eName').value.trim();
+  if(!name){$('eName').focus();$('eName').style.borderColor='#F87800';return;}
+  $('eName').style.borderColor='';
+  var data={name:name,salary:num($('eSalary').value)||DEF.salary,divisor:num($('eDiv').value)||DEF.divisor,hoursPerDay:num($('eHours').value)||DEF.hoursPerDay,mult:num($('eMult').value)||DEF.mult};
+  if(editingId){
+    M.employees=M.employees.map(function(e){return e.id===editingId?Object.assign({},e,data):e;});
+  }else{
+    M.employees.push(Object.assign({id:uid(),entries:{}},data));
+  }
+  saveM();closeSheet('empSheet');render();
+});
+
+/* ---------- day calendar ---------- */
+var dayEmpId=null, pickDate=null, pickStatus=null, pickHours=2;
+function openDays(id){
+  dayEmpId=id;
+  var e=emp(id); if(!e)return;
+  var y=M.view.y,m=M.view.m;
+  $('dayTitle').textContent=e.name;
+  var c=calc(e,y,m);
+  $('daySub').textContent=MN[m]+' '+y+' · '+c.workDays+' يوم شغل · '+money(c.total)+' ج.م';
+  var dw=$('dowRow');dw.innerHTML=DOW.map(function(d){return '<span>'+d+'</span>';}).join('');
+  var cal=$('cal');cal.innerHTML='';
+  var first=new Date(y,m,1).getDay();
+  for(var i=0;i<first;i++){var sp=document.createElement('span');sp.className='day empty';cal.appendChild(sp);}
+  for(var d=1;d<=daysInMonth(y,m);d++){
+    var k=dkey(y,m,d),x=e.entries[k],st=x?x.status:'';
+    var tag=st==='work'?'شغل':st==='extra'?'+'+hrs(x.hours)+'س':st==='double'?'تطبيقة':st==='off'?'إجازة':'';
+    var b=document.createElement('button');b.className='day';b.setAttribute('data-d',d);
+    if(st)b.setAttribute('data-status',st);
+    b.innerHTML='<span class="num">'+d+'</span>'+(tag?'<span class="tag">'+tag+'</span>':'');
+    cal.appendChild(b);
+  }
+  openSheet('daySheet');
+}
+$('cal').addEventListener('click',function(ev){
+  var b=ev.target.closest?ev.target.closest('.day'):null;
+  if(!b||b.classList.contains('empty')||!b.getAttribute('data-d'))return;
+  var d=parseInt(b.getAttribute('data-d'),10);
+  openPick(d);
+});
+function emp(id){return M.employees.filter(function(e){return e.id===id;})[0];}
+function openPick(d){
+  var e=emp(dayEmpId);if(!e)return;
+  var y=M.view.y,m=M.view.m;
+  pickDate=dkey(y,m,d);
+  var x=e.entries[pickDate];
+  pickStatus=x?x.status:'';
+  pickHours=x&&x.hours?num(x.hours):2;
+  var c=calc(e,y,m);
+  $('pickTitle').textContent=e.name+' — '+d+' '+MN[m];
+  $('pickSub').textContent='قيمة اليوم '+money(c.dayRate)+' ج.م · الساعة '+money(c.hourRate)+' ج.م';
+  $('doubleHint').textContent='يومين شغل في يوم واحد = '+money(c.dayRate*2)+' ج.م';
+  $('extraHours').value=pickHours;
+  paintPick(c);
+  openSheet('pickSheet');
+}
+function paintPick(c){
+  document.querySelectorAll('#dayOpts .opt').forEach(function(o){o.classList.toggle('sel',o.getAttribute('data-pick')===pickStatus);});
+  $('extraBox').classList.toggle('on',pickStatus==='extra');
+  $('chips').querySelectorAll('.chip').forEach(function(ch){ch.classList.toggle('sel',num(ch.getAttribute('data-h'))===pickHours);});
+  var ex=pickHours*num(c.hourRate)*num(c.mult);
+  $('extraPreview').textContent=pickStatus==='extra'?'إجمالي اليوم: '+money(num(c.dayRate)+ex)+' ج.م (أساسي '+money(c.dayRate)+' + زيادة '+money(ex)+')':'';
+}
+$('dayOpts').addEventListener('click',function(ev){
+  var el=ev.target.closest?ev.target.closest('.opt'):null;if(!el)return;
+  pickStatus=el.getAttribute('data-pick');
+  var e=emp(dayEmpId);var c=calc(e,M.view.y,M.view.m);
+  paintPick(c);
+});
+$('chips').addEventListener('click',function(ev){
+  var ch=ev.target.closest?ev.target.closest('.chip'):null;if(!ch)return;
+  pickHours=num(ch.getAttribute('data-h'));$('extraHours').value=pickHours;
+  var e=emp(dayEmpId);paintPick(calc(e,M.view.y,M.view.m));
+});
+$('extraHours').addEventListener('input',function(){
+  pickHours=num($('extraHours').value);
+  var e=emp(dayEmpId);paintPick(calc(e,M.view.y,M.view.m));
+});
+$('saveDay').addEventListener('click',function(){
+  var e=emp(dayEmpId);if(!e||!pickDate)return;
+  if(!pickStatus){closeSheet('pickSheet');return;}
+  var entry={status:pickStatus};
+  if(pickStatus==='extra')entry.hours=Math.max(0,pickHours);
+  e.entries[pickDate]=entry;
+  saveM();
+  closeSheet('pickSheet');
+  openDays(dayEmpId);
+  render();
+});
+$('clearDay').addEventListener('click',function(){
+  var e=emp(dayEmpId);if(!e||!pickDate)return;
+  delete e.entries[pickDate];
+  saveM();closeSheet('pickSheet');openDays(dayEmpId);render();
+});
+
+/* ---------- employee card actions ---------- */
+$('empList').addEventListener('click',function(ev){
+  var b=ev.target.closest?ev.target.closest('.ebtn'):null;if(!b)return;
+  var card=ev.target.closest('.ecard');var id=card.getAttribute('data-id');
+  var act=b.getAttribute('data-act');
+  if(act==='days')openDays(id);
+  else if(act==='edit')openEmpSheet(id);
+  else if(act==='link')openLink(id);
+  else if(act==='del'){
+    var e=emp(id);
+    if(confirm('تحذف '+e.name+' وكل أيامه؟')){
+      M.employees=M.employees.filter(function(x){return x.id!==id;});
+      saveM();render();
+    }
+  }
+});
+
+/* ---------- link generation ---------- */
+var linkEmpId=null;
+function openLink(id){
+  linkEmpId=id;var e=emp(id);if(!e)return;
+  $('linkSub').textContent=e.name;
+  $('linkForm').hidden=false;$('linkOut').hidden=true;
+  $('lPw').value='';$('lPw2').value='';
+  openSheet('linkSheet');
+}
+function b64u(u){var s='';for(var i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+async function makeLink(e,pw){
+  var data={v:1,name:e.name,salary:num(e.salary),divisor:num(e.divisor),hoursPerDay:num(e.hoursPerDay),mult:num(e.mult),
+            entries:e.entries||{},view:{y:M.view.y,m:M.view.m},updated:new Date().toISOString()};
+  var salt=crypto.getRandomValues(new Uint8Array(16));
+  var iv=crypto.getRandomValues(new Uint8Array(12));
+  var base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  var key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:200000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt']);
+  var ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,new TextEncoder().encode(JSON.stringify(data)));
+  var dir=location.origin+location.pathname.replace(/[^\/]*$/,'');
+  return dir+'employee.html#p='+b64u(salt)+'.'+b64u(iv)+'.'+b64u(new Uint8Array(ct));
+}
+$('genLink').addEventListener('click',async function(){
+  var pw=$('lPw').value,pw2=$('lPw2').value;
+  if(pw.length<4){alert('الباسورد قصير — خليه 4 حروف على الأقل');return;}
+  if(pw!==pw2){alert('الباسوردين مش زي بعض');return;}
+  var e=emp(linkEmpId);if(!e)return;
+  var btn=$('genLink');btn.disabled=true;btn.textContent='بيولّد...';
+  try{
+    var url=await makeLink(e,pw);
+    $('linkTxt').value=url;
+    $('linkForm').hidden=true;$('linkOut').hidden=false;
+  }catch(err){
+    alert('حصلت مشكلة في التوليد: '+err.message);
+  }finally{btn.disabled=false;btn.textContent='طلّع اللينك';}
+});
+$('copyLink').addEventListener('click',function(){
+  var t=$('linkTxt');t.select();t.setSelectionRange(0,99999);
+  var done=function(){var b=$('copyLink');b.textContent='اتنسخ ✓';setTimeout(function(){b.textContent='انسخ اللينك';},1600);};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t.value).then(done,function(){document.execCommand('copy');done();});}
+  else{document.execCommand('copy');done();}
+});
+$('newLink').addEventListener('click',function(){$('linkForm').hidden=false;$('linkOut').hidden=true;});
+
+/* ---------- month nav + tabs ---------- */
+function shift(n){
+  var y=M.view.y,m=M.view.m+n;
+  if(m<0){m=11;y--;}if(m>11){m=0;y++;}
+  M.view={y:y,m:m};saveM();render();
+}
+['prevM','prevM2'].forEach(function(id){$(id).addEventListener('click',function(){shift(-1);});});
+['nextM','nextM2'].forEach(function(id){$(id).addEventListener('click',function(){shift(1);});});
+document.querySelectorAll('.tab').forEach(function(t){
+  t.addEventListener('click',function(){
+    document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on');});
+    t.classList.add('on');
+    var k=t.getAttribute('data-tab');
+    $('tabEmp').hidden=k!=='emp';$('tabStats').hidden=k!=='stats';
+  });
+});
+
+loadM();
+if(!M.view){var t=new Date();M.view={y:t.getFullYear(),m:t.getMonth()};}
+render();
+
+</script>
+</body>
+</html>
