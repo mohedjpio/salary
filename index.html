@@ -201,8 +201,8 @@ input[type="number"]:focus,select:focus{outline:none;border-color:var(--ink)}
 .bd-legend{display:flex;flex-wrap:wrap;gap:5px 12px;margin-top:8px;font-size:10px;color:var(--muted);font-weight:600}
 .bd-legend i{width:8px;height:8px;border-radius:2px;display:inline-block;margin-inline-end:4px}
 .cmp{font-size:11px;color:var(--dark);background:var(--g0);border:1px solid var(--line);border-radius:12px;padding:9px 10px;margin-top:12px;line-height:1.7;font-weight:600}
-.filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
-.fchip{font-size:11.5px;font-weight:800;padding:8px 12px;border-radius:999px;background:var(--g0);border:1px solid var(--g1);color:var(--dark);min-height:38px;letter-spacing:-.01em}
+.filter-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+.fchip{font-size:11px;font-weight:800;padding:7px 10px;border-radius:999px;background:var(--g0);border:1px solid var(--g1);color:var(--dark);min-height:36px;letter-spacing:-.02em}
 .fchip.on{background:var(--ink);border-color:var(--ink);color:#F7F8F7}
 .fchip .fc{font-style:normal;font-size:9.5px;opacity:.65;margin-inline-start:4px}
 .scope{flex:1;min-height:42px;border-radius:999px;border:1.5px solid var(--g1);background:var(--g0);font-size:11.5px;font-weight:700;padding:0 10px;min-width:110px;color:var(--dark)}
@@ -293,7 +293,7 @@ input[type="number"]:focus,select:focus{outline:none;border-color:var(--ink)}
       <div class="sec-head"><h2>التحليلات</h2><span class="sec-sub">آخر 6 شهور</span></div>
       <div class="chart-wrap" id="chartWrap"></div>
       <div class="mini-stats">
-        <div><span>إجمالي 6 شهور (ج.م)</span><b id="sum6">0</b></div>
+        <div><span>إجمالي 6 شهور</span><b id="sum6">0</b></div>
         <div><span>أعلى شهر</span><b id="bestMonth">—</b></div>
         <div><span>ساعات زيادة</span><b id="ot6">0</b></div>
       </div>
@@ -843,7 +843,7 @@ function renderAnalytics(){
     otH+=x.stats.extraHours;
     if(!best||x.stats.total>best.stats.total)best=x;
   });
-  $('sum6').textContent=money(sum);
+  $('sum6').innerHTML=money(sum)+'<small>ج.م</small>';
   $('ot6').textContent=hrsTxt(otH)+' ساعة';
   $('bestMonth').textContent=(best&&best.stats.total>0)?MONTHS[best.m]:'—';
   $('bestMonth').title=(best&&best.stats.total>0)?(money(best.stats.total)+' ج.م'):'';
