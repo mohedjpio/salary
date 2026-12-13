@@ -427,7 +427,7 @@ textarea{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-
     <button class="opt" data-pick="work"><span class="opt-txt"><b>شغل</b><em>يوم كامل بالساعات الأساسية</em></span><i class="radio"></i></button>
     <button class="opt" data-pick="extra"><span class="opt-txt"><b>شغل + ساعات زيادة</b><em>الزيادة بتتحسب بمعامل إضافي</em></span><i class="radio"></i></button>
     <button class="opt" data-pick="double"><span class="opt-txt"><b>تطبيقة</b><em id="doubleHint">يومين شغل في يوم واحد — ضعف قيمة اليوم</em></span><i class="radio"></i></button>
-    <button class="opt" data-pick="off"><span class="opt-txt"><b>إجازة</b><em>مش بتتحسب في المستحق</em></span><i class="radio"></i></button>
+    <button class="opt" data-pick="off"><span class="opt-txt"><b>إجازة</b><em>أول 4 أيام إجازة في الشهر مدفوعة، والباقي بيتخصم</em></span><i class="radio"></i></button>
   </div>
   <div class="extra" id="extraBox"><label>عدد ساعات الزيادة</label>
     <div class="chips" id="chips"><button class="chip" data-h="1">1</button><button class="chip" data-h="2">2</button><button class="chip" data-h="3">3</button><button class="chip" data-h="4">4</button></div>
@@ -468,6 +468,7 @@ textarea{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-
 <script>
 var KEY='yawmiyat-manager-v1';
 var DEF={salary:6500,divisor:30,hoursPerDay:8,mult:1.5};
+var FREE_LEAVE=4; /* أيام إجازة مدفوعة في الشهر قبل ما يبدأ الخصم */
 var MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 var DOW=['أحد','اثن','ثلا','أرب','خمي','جمع','سبت'];
 var M={employees:[],view:null};
@@ -511,13 +512,16 @@ function calc(e,y,m){
     wd++;
     if(x.status==='extra'){ed++;eh+=Math.max(0,num(x.hours));}else wo++;
   }
-  var base=wd*dayRate,ot=eh*hourRate*mult;
+  var paidLeave=Math.min(off,FREE_LEAVE),unpaidLeave=Math.max(0,off-FREE_LEAVE);
+  var leaveDed=unpaidLeave*dayRate;
+  var base=(wd+off)*dayRate,ot=eh*hourRate*mult;
   var dl=dedsFor(e,y,m),ded=0;
   dl.forEach(function(x){ded+=Math.max(0,num(x.amt));});
-  return {dayRate:dayRate,hourRate:hourRate,workDays:wd,workOnly:wo,offDays:off,extraHours:eh,extraDays:ed,doubleDays:dd,emptyDays:empty,base:base,ot:ot,
-    dedList:dl,deds:ded,net:base+ot-ded,total:base+ot-ded,mult:mult};
+  return {dayRate:dayRate,hourRate:hourRate,workDays:wd,workOnly:wo,offDays:off,extraHours:eh,extraDays:ed,doubleDays:dd,emptyDays:empty,
+    paidLeave:paidLeave,unpaidLeave:unpaidLeave,leaveDed:leaveDed,base:base,ot:ot,
+    dedList:dl,deds:ded,net:base+ot-ded-leaveDed,total:base+ot-ded-leaveDed,mult:mult};
 }
-function monthTotal(y,m){var t=0,days=0,ded=0;M.employees.forEach(function(e){var c=calc(e,y,m);t+=c.net;days+=c.workDays;ded+=c.deds;});return {total:t,days:days,deds:ded};}
+function monthTotal(y,m){var t=0,days=0,ded=0;M.employees.forEach(function(e){var c=calc(e,y,m);t+=c.net;days+=c.workDays;ded+=c.deds+c.leaveDed;});return {total:t,days:days,deds:ded};}
 
 function render(){
   var y=M.view.y,m=M.view.m;
@@ -536,9 +540,9 @@ function render(){
     var pct=num(e.salary)>0?Math.min(100,c.net/num(e.salary)*100):0;
     el.innerHTML='<div class="ehead"><b>'+esc(e.name)+'</b><span class="esal">المرتب '+money(e.salary)+'</span></div>'+
       '<div class="etot"><b>'+money(c.net)+'</b><span>ج.م صافي</span></div>'+
-      '<div class="ecomp">أساسي '+money(c.base)+' + إضافي '+money(c.ot)+(c.deds>0?' − خصومات '+money(c.deds):'')+'</div>'+
-      '<div class="emeta">'+c.workDays+' يوم شغل · '+c.doubleDays+' تطبيقة · '+hrs(c.extraHours)+' س زيادة · '+c.offDays+' إجازة</div>'+
-      (c.deds>0?'<div class="eded">'+dedRowsHTML(e,y,m)+'</div>':'')+
+      '<div class="ecomp">أساسي '+money(c.base)+' + إضافي '+money(c.ot)+(c.deds>0?' − خصومات '+money(c.deds):'')+(c.leaveDed>0?' − إجازة '+money(c.leaveDed):'')+'</div>'+
+      '<div class="emeta">'+c.workDays+' يوم شغل · '+c.doubleDays+' تطبيقة · '+hrs(c.extraHours)+' س زيادة · '+c.offDays+' إجازة'+(c.unpaidLeave>0?' ('+c.unpaidLeave+' خصم)':'')+'</div>'+
+      ((c.deds>0||c.leaveDed>0)?'<div class="eded">'+(c.leaveDed>0?'<div class="er"><span>خصم إجازة ('+c.unpaidLeave+' يوم زيادة عن '+FREE_LEAVE+')</span><b>−'+money(c.leaveDed)+'</b></div>':'')+(c.deds>0?dedRowsHTML(e,y,m):'')+'</div>':'')+
       '<div class="bar"><i style="width:'+pct.toFixed(1)+'%;background:var(--teal)"></i></div>'+
       '<div class="eacts"><button class="ebtn" data-act="days">الأيام</button><button class="ebtn" data-act="deds">خصومات</button><button class="ebtn" data-act="link">لينك الموظف</button><button class="ebtn" data-act="edit">تعديل</button><button class="ebtn del" data-act="del">حذف</button></div>';
     box.appendChild(el);
@@ -555,7 +559,7 @@ function renderStats(y,m){
   var chart='';
   M.employees.forEach(function(e){
     var c=calc(e,y,m);
-    rows+='<div class="trow"><span class="tname">'+esc(e.name)+'</span><span>'+c.workDays+'</span><span>'+c.doubleDays+'</span><span>'+hrs(c.extraHours)+' س</span><span>'+c.offDays+'</span><span style="color:#A94E00;font-weight:800">'+(c.deds>0?'−'+money(c.deds):'—')+'</span><span class="tval">'+money(c.net)+'</span></div>';
+    rows+='<div class="trow"><span class="tname">'+esc(e.name)+'</span><span>'+c.workDays+'</span><span>'+c.doubleDays+'</span><span>'+hrs(c.extraHours)+' س</span><span>'+c.offDays+'</span><span style="color:#A94E00;font-weight:800">'+((c.deds+c.leaveDed)>0?'−'+money(c.deds+c.leaveDed):'—')+'</span><span class="tval">'+money(c.net)+'</span></div>';
     var w=max>0?(c.net/max*100):0;
     chart+='<div class="crow"><span class="cname">'+esc(e.name)+'</span><div class="ctrack"><i style="width:'+w.toFixed(1)+'%"></i></div><span class="cval">'+money(c.total)+'</span></div>';
   });
