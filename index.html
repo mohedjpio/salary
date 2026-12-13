@@ -122,6 +122,9 @@ h1,h2,h3,.amount b,.stat b,.mini-stats b,.hv,.day .num{letter-spacing:-.02em}
 .day[data-status="extra"]{background:var(--orange-soft);border-color:#F8D2AE}
 .day[data-status="extra"] .num{color:var(--orange-deep)}
 .day[data-status="extra"] .tag{color:var(--orange-deep);font-weight:800}
+.day[data-status="double"]{background:var(--orange);border-color:#D96600}
+.day[data-status="double"] .num{color:#141615;font-weight:800}
+.day[data-status="double"] .tag{color:#141615;font-weight:800;height:auto;line-height:1.2;font-size:9px;padding-bottom:2px}
 .day[data-status="off"]{background:var(--g0);border-color:var(--g1)}
 .day[data-status="off"] .num{color:var(--g3)}
 .day[data-status="off"] .tag{color:var(--g3)}
@@ -132,6 +135,7 @@ h1,h2,h3,.amount b,.stat b,.mini-stats b,.hv,.day .num{letter-spacing:-.02em}
 .legend i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-inline-end:5px;vertical-align:-1px;border:1px solid transparent}
 .sw.work{background:var(--teal-soft);border-color:#BFDCD8}
 .sw.extra{background:var(--orange-soft);border-color:#F8D2AE}
+.sw.double{background:var(--orange);border-color:#D96600}
 .sw.off{background:var(--g0);border-color:var(--g2)}
 .sw.cal{background:#fff;border:1px dashed var(--teal)}
 .hint{font-size:11px;color:var(--muted);margin-top:10px;line-height:1.7}
@@ -162,6 +166,8 @@ h1,h2,h3,.amount b,.stat b,.mini-stats b,.hv,.day .num{letter-spacing:-.02em}
 .opt.sel .radio{border-color:var(--ink);background:radial-gradient(circle,var(--ink) 44%,#fff 47%)}
 .opt[data-pick="extra"].sel{border-color:var(--orange);background:var(--orange-soft)}
 .opt[data-pick="extra"].sel .radio{border-color:var(--orange);background:radial-gradient(circle,var(--orange) 44%,#fff 47%)}
+.opt[data-pick="double"].sel{border-color:var(--orange);background:var(--orange-soft)}
+.opt[data-pick="double"].sel .radio{border-color:var(--orange);background:radial-gradient(circle,var(--orange) 44%,#fff 47%)}
 .extra{display:none;margin-top:10px;padding:12px;border-radius:18px;background:var(--orange-soft);border:1px solid #F8D2AE}
 .extra.on{display:block}
 .extra label{display:block;font-size:11.5px;font-weight:800;color:var(--orange-deep);margin-bottom:8px}
@@ -208,6 +214,7 @@ input[type="number"]:focus,select:focus{outline:none;border-color:var(--ink)}
 .bd-bar i{display:block;height:100%}
 .bd-bar .bw{background:var(--teal)}
 .bd-bar .be{background:var(--orange)}
+.bd-bar .bd2{background:var(--orange-deep)}
 .bd-bar .bo{background:var(--g2)}
 .bd-legend{display:flex;flex-wrap:wrap;gap:5px 12px;margin-top:8px;font-size:10px;color:var(--muted);font-weight:600}
 .bd-legend i{width:8px;height:8px;border-radius:2px;display:inline-block;margin-inline-end:4px}
@@ -226,6 +233,7 @@ input[type="number"]:focus,select:focus{outline:none;border-color:var(--ink)}
 .ht{font-size:9.5px;font-weight:800;padding:3px 8px;border-radius:999px;white-space:nowrap;flex:0 0 auto}
 .ht.t-work{background:var(--teal-soft);color:var(--teal-deep)}
 .ht.t-extra{background:var(--orange-soft);color:var(--orange-deep)}
+.ht.t-double{background:var(--orange);color:#141615}
 .ht.t-off{background:var(--g0);color:var(--g3)}
 .hv{font-size:11.5px;font-weight:800;font-variant-numeric:tabular-nums;min-width:64px;text-align:end;color:var(--ink);flex:0 0 auto;letter-spacing:-.03em}
 .hv small{font-size:9px;font-weight:600;color:var(--muted);margin-inline-start:2px;letter-spacing:0}
@@ -307,10 +315,11 @@ input[type="number"]:focus,select:focus{outline:none;border-color:var(--ink)}
       <div class="legend">
         <span><i class="sw work"></i>شغل</span>
         <span><i class="sw extra"></i>ساعات زيادة</span>
+        <span><i class="sw double"></i>تطبيقة</span>
         <span><i class="sw off"></i>إجازة</span>
         <span><i class="sw cal"></i>من الكالندر</span>
       </div>
-      <p class="hint">اضغط أي يوم تحدده: إجازة، شغل، أو شغل بساعات زيادة. أي تعديل بإيدك بيغلب الكالندر.</p>
+      <p class="hint">اضغط أي يوم تحدده: إجازة، شغل، شغل بساعات زيادة، أو تطبيقة (يومين شغل في يوم). أي تعديل بإيدك بيغلب الكالندر.</p>
     </section>
 
     <section class="card" aria-label="التحليلات">
@@ -335,6 +344,7 @@ input[type="number"]:focus,select:focus{outline:none;border-color:var(--ink)}
         <button class="fchip on" data-filter="all">الكل<i class="fc" data-c="all"></i></button>
         <button class="fchip" data-filter="work">شغل<i class="fc" data-c="work"></i></button>
         <button class="fchip" data-filter="extra">ساعات زيادة<i class="fc" data-c="extra"></i></button>
+        <button class="fchip" data-filter="double">تطبيقة<i class="fc" data-c="double"></i></button>
         <button class="fchip" data-filter="off">إجازة<i class="fc" data-c="off"></i></button>
       </div>
       <div class="filter-row">
@@ -365,6 +375,7 @@ input[type="number"]:focus,select:focus{outline:none;border-color:var(--ink)}
   <div class="opts" id="dayOpts">
     <button class="opt" data-pick="work"><span class="opt-txt"><b>شغل</b><em>يوم كامل بالساعات الأساسية</em></span><i class="radio"></i></button>
     <button class="opt" data-pick="extra"><span class="opt-txt"><b>شغل + ساعات زيادة</b><em>الزيادة بتتحسب بمعامل إضافي</em></span><i class="radio"></i></button>
+    <button class="opt" data-pick="double"><span class="opt-txt"><b>تطبيقة</b><em id="doubleHint">يومين شغل في يوم واحد — ضعف قيمة اليوم</em></span><i class="radio"></i></button>
     <button class="opt" data-pick="off"><span class="opt-txt"><b>إجازة</b><em>مش بتتحسب في المستحق</em></span><i class="radio"></i></button>
   </div>
   <div class="extra" id="extraBox">
@@ -475,7 +486,7 @@ function load(){
     if(p.entries&&typeof p.entries==='object'){
       Object.keys(p.entries).forEach(function(k){
         var e=p.entries[k];
-        if(e&&(e.status==='work'||e.status==='off'||e.status==='extra'))S.entries[k]=e;
+        if(e&&(e.status==='work'||e.status==='off'||e.status==='extra'||e.status==='double'))S.entries[k]=e;
       });
     }
     if(p.view&&typeof p.view.y==='number'&&typeof p.view.m==='number'&&p.view.m>=0&&p.view.m<12)S.view={y:p.view.y,m:p.view.m};
@@ -492,18 +503,20 @@ function calc(){
   var sal=num(S.settings.salary),div=Math.max(1,num(S.settings.divisor)),hpd=Math.max(0.5,num(S.settings.hoursPerDay)),mult=Math.max(1,num(S.settings.mult));
   var dayRate=sal/div,hourRate=dayRate/hpd;
   var n=daysInMonth(S.view.y,S.view.m);
-  var workDays=0,offDays=0,extraHours=0,extraDays=0,calDays=0,manualDays=0,emptyDays=0;
+  var workDays=0,offDays=0,extraHours=0,extraDays=0,doubleDays=0,workOnly=0,calDays=0,manualDays=0,emptyDays=0;
   for(var d=1;d<=n;d++){
     var e=S.entries[dkey(S.view.y,S.view.m,d)];
     if(!e){emptyDays++;continue;}
     if(e.src==='cal')calDays++;else manualDays++;
     if(e.status==='off'){offDays++;continue;}
+    if(e.status==='double'){workDays+=2;doubleDays++;continue;}
     workDays++;
     if(e.status==='extra'){extraDays++;extraHours+=Math.max(0,num(e.hours));}
+    else workOnly++;
   }
   var base=workDays*dayRate;
   var ot=extraHours*hourRate*mult;
-  return {dayRate:dayRate,hourRate:hourRate,workDays:workDays,offDays:offDays,extraHours:extraHours,extraDays:extraDays,
+  return {dayRate:dayRate,hourRate:hourRate,workDays:workDays,workOnly:workOnly,offDays:offDays,extraHours:extraHours,extraDays:extraDays,doubleDays:doubleDays,
     calDays:calDays,manualDays:manualDays,emptyDays:emptyDays,base:base,ot:ot,total:base+ot,days:n};
 }
 
@@ -527,7 +540,7 @@ function renderSummary(){
   $('barOt').style.width=po+'%';
   $('barPct').textContent=(Math.round(rawPct*10)/10)+'% من المرتب';
   $('barDays').textContent=c.workDays+' يوم شغل';
-  $('monthSub').textContent=c.days+' يوم · '+c.workDays+' شغل · '+c.offDays+' إجازة'+(c.extraHours>0?' · +'+hrsTxt(c.extraHours)+'س':'');
+  $('monthSub').textContent=c.days+' يوم · '+c.workDays+' شغل · '+c.offDays+' إجازة'+(c.doubleDays>0?' · '+c.doubleDays+' تطبيقة':'')+(c.extraHours>0?' · +'+hrsTxt(c.extraHours)+'س':'');
 }
 
 function renderCalendar(){
@@ -547,7 +560,7 @@ function renderCalendar(){
     if(e){
       attrs+=' data-status="'+e.status+'"';
       if(e.src==='cal')attrs+=' data-src="cal"';
-      tag=e.status==='off'?'إجازة':(e.status==='extra'?'+'+hrsTxt(e.hours)+'س':'شغل');
+      tag=e.status==='off'?'إجازة':(e.status==='extra'?'+'+hrsTxt(e.hours)+'س':(e.status==='double'?'تطبيقة':'شغل'));
     }
     if(k===tk)attrs+=' data-today="1"';
     html+='<button type="button" class="day'+(k===tk?' is-today':'')+'" data-date="'+k+'"'+attrs+' aria-label="'+dayAria(d,k,e)+'"><span class="num">'+d+'</span><span class="tag">'+tag+'</span></button>';
@@ -561,7 +574,7 @@ function dayAria(d,k,e){
   var parts=k.split('-');
   var lbl=d+' '+MONTHS[parseInt(parts[1],10)-1];
   if(!e)return lbl+' — فاضي';
-  var st=e.status==='off'?'إجازة':(e.status==='extra'?'شغل و'+hrsTxt(e.hours)+' ساعة زيادة':'شغل');
+  var st=e.status==='off'?'إجازة':(e.status==='extra'?'شغل و'+hrsTxt(e.hours)+' ساعة زيادة':(e.status==='double'?'تطبيقة (يومين شغل في يوم)':'شغل'));
   return lbl+' — '+st+(e.src==='cal'?' (من الكالندر)':'');
 }
 
@@ -612,6 +625,7 @@ function openDay(k){
   $('dayTitle').textContent=wd+' '+d+' '+MONTHS[m];
   var c=calc();
   var sub='قيمة اليوم '+money(c.dayRate)+' ج.م · الساعة '+money(c.hourRate)+' ج.م';
+  if(e&&e.status==='double')sub='تطبيقة = يومين شغل · '+money(c.dayRate*2)+' ج.م';
   if(e&&e.src==='cal')sub+=' · اليوم ده جاي من الكالندر';
   $('daySub').textContent=sub;
   paintDaySheet();
@@ -627,6 +641,8 @@ function paintDaySheet(){
   $('hoursInput').value=plain(sheetHours);
   paintChips();
   updateExtraPreview();
+  var cc=calc();
+  $('doubleHint').textContent='يومين شغل في يوم واحد = '+money(cc.dayRate*2)+' ج.م';
   var has=!!S.entries[curDate];
   $('clearDay').disabled=!has;
   $('saveDay').textContent=curPick==='extra'?'حفظ الساعات':'حفظ';
@@ -667,7 +683,7 @@ function openSettings(){
 function paintSettingsPreview(){
   var sal=num($('inSalary').value),div=Math.max(1,num($('inDivisor').value)||DEF.divisor),hpd=Math.max(0.5,num($('inHours').value)||DEF.hoursPerDay),mult=Math.max(1,num($('inMult').value)||DEF.mult);
   var day=sal/div,hour=day/hpd;
-  $('setPreview').textContent='اليوم = '+money(day)+' ج.م · الساعة = '+money(hour)+' ج.م · ساعة الزيادة = '+money(hour*mult)+' ج.م';
+  $('setPreview').textContent='اليوم = '+money(day)+' ج.م · الساعة = '+money(hour)+' ج.م · ساعة الزيادة = '+money(hour*mult)+' ج.م · التطبيقة = '+money(day*2)+' ج.م';
 }
 function saveSettings(){
   S.settings.salary=num($('inSalary').value);
@@ -798,11 +814,13 @@ function monthlyMap(){
   var R=rates(),m={};
   Object.keys(S.entries).forEach(function(k){
     var e=S.entries[k],mk=k.slice(0,7);
-    if(!m[mk])m[mk]={workDays:0,extraDays:0,offDays:0,extraHours:0,base:0,ot:0,total:0};
+    if(!m[mk])m[mk]={workDays:0,workOnly:0,extraDays:0,doubleDays:0,offDays:0,extraHours:0,base:0,ot:0,total:0};
     var r=m[mk];
     if(e.status==='off'){r.offDays++;return;}
+    if(e.status==='double'){r.workDays+=2;r.doubleDays++;return;}
     r.workDays++;
     if(e.status==='extra'){r.extraDays++;r.extraHours+=Math.max(0,num(e.hours));}
+    else r.workOnly++;
   });
   Object.keys(m).forEach(function(mk){
     var r=m[mk];
@@ -872,18 +890,21 @@ function renderAnalytics(){
   $('bestMonth').textContent=(best&&best.stats.total>0)?MONTHS[best.m]:'—';
   $('bestMonth').title=(best&&best.stats.total>0)?(money(best.stats.total)+' ج.م'):'';
 
-  var c=calc(),workOnly=Math.max(0,c.workDays-c.extraDays);
+  var c=calc();
   $('bdMonth').textContent=MONTHS[S.view.m];
-  var rest=Math.max(0,c.days-c.workDays-c.offDays);
+  var used=c.workOnly+c.extraDays+c.doubleDays+c.offDays;
+  var rest=Math.max(0,c.days-used);
   var segs='';
-  if(workOnly>0)segs+='<i class="bw" style="flex-grow:'+workOnly+'"></i>';
+  if(c.workOnly>0)segs+='<i class="bw" style="flex-grow:'+c.workOnly+'"></i>';
   if(c.extraDays>0)segs+='<i class="be" style="flex-grow:'+c.extraDays+'"></i>';
+  if(c.doubleDays>0)segs+='<i class="bd2" style="flex-grow:'+c.doubleDays+'"></i>';
   if(c.offDays>0)segs+='<i class="bo" style="flex-grow:'+c.offDays+'"></i>';
   if(rest>0)segs+='<i style="flex-grow:'+rest+'"></i>';
   $('bdBar').innerHTML=segs;
   $('bdLegend').innerHTML=
-    '<span><i class="bw"></i>شغل '+workOnly+'</span>'+
+    '<span><i class="bw"></i>شغل '+c.workOnly+'</span>'+
     '<span><i class="be"></i>زيادة '+c.extraDays+' ('+hrsTxt(c.extraHours)+' س)</span>'+
+    (c.doubleDays>0?'<span><i class="bd2"></i>تطبيقة '+c.doubleDays+'</span>':'')+
     '<span><i class="bo"></i>إجازة '+c.offDays+'</span>'+
     '<span><i style="background:#eef2f1"></i>فاضي '+rest+'</span>';
 
@@ -907,23 +928,25 @@ function renderAnalytics(){
 function histValue(e,R){
   if(!e)return 0;
   if(e.status==='off')return 0;
+  if(e.status==='double')return R.day*2;
   if(e.status==='extra')return R.day+Math.max(0,num(e.hours))*R.hour*R.mult;
   return R.day;
 }
 function histLabel(k,e){
   var p=k.split('-'),y=+p[0],m=+p[1]-1,d=+p[2];
   var wd=WEEK_FULL[(new Date(y,m,d).getDay()+1)%7];
-  var st=e.status==='off'?'إجازة':(e.status==='extra'?'شغل ساعات زيادة':'شغل');
+  var st=e.status==='off'?'إجازة':(e.status==='extra'?'شغل ساعات زيادة':(e.status==='double'?'تطبيقة':'شغل'));
   return wd+' '+d+' '+MONTHS[m]+' '+y+' '+st;
 }
 function renderHistory(){
   var R=rates(),all=Object.keys(S.entries).map(function(k){return {k:k,e:S.entries[k]};});
   all.sort(function(a,b){return a.k<b.k?1:-1;});
   var f=S.filter||'all',scope=S.scope||'all',q=(S.search||'').trim(),curMk=S.view.y+'-'+pad2(S.view.m+1);
-  var counts={all:all.length,work:0,extra:0,off:0};
+  var counts={all:all.length,work:0,extra:0,double:0,off:0};
   all.forEach(function(r){
     if(r.e.status==='off')counts.off++;
     else if(r.e.status==='extra'){counts.extra++;counts.work++;}
+    else if(r.e.status==='double'){counts.double++;counts.work++;}
     else counts.work++;
   });
   Array.prototype.forEach.call(document.querySelectorAll('.fc'),function(el){
@@ -932,8 +955,9 @@ function renderHistory(){
   });
   var rows=all.filter(function(r){
     if(scope==='month'&&r.k.slice(0,7)!==curMk)return false;
-    if(f==='work')return r.e.status==='work'||r.e.status==='extra';
+    if(f==='work')return r.e.status==='work'||r.e.status==='extra'||r.e.status==='double';
     if(f==='extra')return r.e.status==='extra';
+    if(f==='double')return r.e.status==='double';
     if(f==='off')return r.e.status==='off';
     return true;
   });
@@ -944,10 +968,10 @@ function renderHistory(){
   var html='';
   rows.slice(0,40).forEach(function(r){
     var e=r.e;
-    var cls=e.status==='off'?'t-off':(e.status==='extra'?'t-extra':'t-work');
-    var tag=e.status==='off'?'إجازة':(e.status==='extra'?('زيادة '+hrsTxt(e.hours)+'س'):'شغل');
+    var cls=e.status==='off'?'t-off':(e.status==='extra'?'t-extra':(e.status==='double'?'t-double':'t-work'));
+    var tag=e.status==='off'?'إجازة':(e.status==='extra'?('زيادة '+hrsTxt(e.hours)+'س'):(e.status==='double'?'تطبيقة ×٢':'شغل'));
     var val=e.status==='off'?'—':(money(histValue(e,R))+'<small>ج.م</small>');
-    html+='<button class="hrow" type="button" data-date="'+r.k+'"><span class="hd">'+histLabel(r.k,e).replace(/ (شغل|إجازة|شغل ساعات زيادة)$/,'')+'</span><span class="ht '+cls+'">'+tag+'</span><span class="hv">'+val+'</span></button>';
+    html+='<button class="hrow" type="button" data-date="'+r.k+'"><span class="hd">'+histLabel(r.k,e).replace(/ (شغل|إجازة|شغل ساعات زيادة|تطبيقة)$/,'')+'</span><span class="ht '+cls+'">'+tag+'</span><span class="hv">'+val+'</span></button>';
   });
   if(!rows.length)html='<p class="empty">مفيش أيام مطابقة للفلتر ده.</p>';
   else if(rows.length>40)html+='<p class="empty">و '+(rows.length-40)+' يوم تاني — ضيّق الفلتر أو استخدم البحث.</p>';
